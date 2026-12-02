@@ -1,0 +1,27 @@
+# Never commit secrets or personal configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.jks
+*.keystore
+secrets/
+private-terms*.txt
+
+# Books and audio belong to their owners
+*.epub
+*.mp3
+*.m4b
+*.m4a
+*.ifp
+
+# Build and editor clutter
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+.venv/
+.idea/
+.vscode/

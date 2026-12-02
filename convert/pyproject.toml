@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "inkfollowpoint-convert"
+dynamic = ["version"]
+description = "Turn a Storyteller readaloud EPUB into an InkFollowPoint reader EPUB with a sentence time table"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+inkfollowpoint-convert = "inkfollowpoint_convert.cli:main"
+
+[tool.setuptools]
+packages = ["inkfollowpoint_convert"]
+
+[tool.setuptools.dynamic]
+version = {attr = "inkfollowpoint_convert.__version__"}

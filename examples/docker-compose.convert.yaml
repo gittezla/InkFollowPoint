@@ -1,0 +1,18 @@
+# Example: run inkfollowpoint-convert next to Storyteller with Docker Compose.
+# Replace the placeholder paths. The service only runs when called:
+#   docker compose --profile convert run --rm convert /books -d /out --skip-existing
+services:
+  convert:
+    profiles: [convert]
+    build: ./convert                    # the convert/ folder of this repository
+    image: inkfollowpoint-convert:local
+    user: "1000:1000"                   # owner of your book folders
+    network_mode: none
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
+    volumes:
+      - /path/to/storyteller/library:/books:ro   # where the "(readaloud).epub" files are
+      - /path/to/reader-books:/out              # results, copy them to the reader's SD card
