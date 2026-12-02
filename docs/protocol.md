@@ -46,9 +46,11 @@ last `/`.
 - A different `book_id` than the open book's time table: the reader shows a note once and does nothing.
 - The sentence is the last one in that audio file whose start time is at or before the position. In a pause
   between two sentences the previous one stays. Before the first sentence of a file there is none.
-- When the sentence changes, the reader moves to the page that contains it, also across chapters.
-- Without any message for 10 minutes the reader switches follow mode off. While playing, and for 2 minutes
-  after the last message while paused, it does not go to sleep on its own.
+- When the sentence changes, the reader moves to the page that contains the sentence's visible text offset
+  (see [timetable-format.md](timetable-format.md)), also across chapters.
+- While the link is down the reader treats playback as paused: it does not turn pages from its own clock.
+- Without a message about the open book for 10 minutes the reader switches follow mode off. While this book
+  is playing, and for 2 minutes after its last message, the reader does not go to sleep on its own.
 
 ## Check values
 
