@@ -21,9 +21,12 @@ assert HEADER.size == 48 and TRACK.size == 20 and CHAPTER.size == 8 and SENTENCE
 
 
 def normalize_title(title: str) -> str:
-    """Lower case, letters and digits only. The companion app applies the same rule."""
+    """NFC, lower case, then only letters (category L*) and decimal digits (Nd).
+
+    The companion app applies the same rule (Kotlin: Char.isLetter() or Char.isDigit()).
+    """
     title = unicodedata.normalize("NFC", title).lower()
-    return "".join(ch for ch in title if ch.isalnum())
+    return "".join(ch for ch in title if unicodedata.category(ch)[0] == "L" or unicodedata.category(ch) == "Nd")
 
 
 def book_id(title: str) -> int:

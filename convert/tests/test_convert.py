@@ -36,6 +36,8 @@ class IdentityTest(unittest.TestCase):
         self.assertEqual(normalize_title("Die Gabe des Imperators"), "diegabedesimperators")
         self.assertEqual(normalize_title("Größe"), "größe")
         self.assertEqual(book_id("A Test Book"), book_id("a test-book"))
+        self.assertEqual(normalize_title("Part Ⅳ ²"), "part")  # roman numeral and superscript are not Nd
+        self.assertEqual(book_id("The strange case of Dr. Jekyll and Mr. Hyde"), 0x5209C9F3)
 
 
 class ConvertTest(unittest.TestCase):

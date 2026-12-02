@@ -1,0 +1,110 @@
+package org.inkfollowpoint.companion
+
+import android.content.ComponentName
+import android.content.Context
+import android.os.Handler
+import android.os.Looper
+import androidx.core.content.ContextCompat
+import androidx.media3.common.Player
+import androidx.media3.session.MediaController
+import androidx.media3.session.SessionToken
+import com.google.common.util.concurrent.ListenableFuture
+
+/**
+ * Reads the playback state of the Storyteller app through its Media3 session. Storyteller's playback
+ * service is exported and accepts any controller, so no notification access is needed.
+ */
+class StorytellerWatcher(private val context: Context, private val onChange: (seeked: Boolean) -> Unit) {
+
+    data class Snapshot(
+        val connected: Boolean,
+        val title: String?,
+        val mediaId: String?,
+        val positionMs: Long,
+        val playing: Boolean,
+        val speed: Float,
+    )
+
+    private val main = Handler(Looper.getMainLooper())
+    private var future: ListenableFuture<MediaController>? = null
+    private var controller: MediaController? = null
+    private var stopped = true
+
+    private val listener = object : Player.Listener {
+        override fun onEvents(player: Player, events: Player.Events) {
+            onChange(false)
+        }
+
+        override fun onPositionDiscontinuity(
+            oldPosition: Player.PositionInfo,
+            newPosition: Player.PositionInfo,
+            reason: Int,
+        ) {
+            if (reason == Player.DISCONTINUITY_REASON_SEEK) onChange(true)
+        }
+    }
+
+    fun start() {
+        stopped = false
+        connect()
+    }
+
+    fun stop() {
+        stopped = true
+        main.removeCallbacksAndMessages(null)
+        controller?.removeListener(listener)
+        future?.let { MediaController.releaseFuture(it) }
+        future = null
+        controller = null
+    }
+
+    private fun connect() {
+        if (stopped) return
+        val token = SessionToken(context, ComponentName(STORYTELLER_PACKAGE, STORYTELLER_SERVICE))
+        val f = MediaController.Builder(context, token)
+            .setListener(object : MediaController.Listener {
+                override fun onDisconnected(disconnected: MediaController) {
+                    controller = null
+                    onChange(false)
+                    retryLater()
+                }
+            })
+            .buildAsync()
+        future = f
+        f.addListener({
+            if (stopped) return@addListener
+            controller = try {
+                f.get().also { it.addListener(listener) }
+            } catch (e: Exception) {
+                null
+            }
+            onChange(false)
+            if (controller == null) retryLater()
+        }, ContextCompat.getMainExecutor(context))
+    }
+
+    private fun retryLater() {
+        if (stopped) return
+        future?.let { MediaController.releaseFuture(it) }
+        future = null
+        main.postDelayed({ connect() }, RETRY_MS)
+    }
+
+    fun snapshot(): Snapshot {
+        val c = controller ?: return Snapshot(false, null, null, 0, false, 1f)
+        return Snapshot(
+            connected = true,
+            title = c.mediaMetadata.albumTitle?.toString() ?: c.mediaMetadata.title?.toString(),
+            mediaId = c.currentMediaItem?.mediaId,
+            positionMs = c.currentPosition,
+            playing = c.isPlaying,
+            speed = c.playbackParameters.speed,
+        )
+    }
+
+    companion object {
+        const val STORYTELLER_PACKAGE = "dev.smoores.Storyteller"
+        const val STORYTELLER_SERVICE = "expo.modules.readium.PlaybackService"
+        private const val RETRY_MS = 10_000L
+    }
+}

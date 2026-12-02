@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="intro">Spiele ein Hörbuch in Storyteller ab, öffne dann das Buch auf dem Reader und wähle im Reader-Menü \"Hörbuch mitlesen\".</string>
+    <string name="start">Mitlesen starten</string>
+    <string name="stop">Mitlesen beenden</string>
+    <string name="status_off">Mitlesen ist aus.</string>
+    <string name="storyteller_connected">Storyteller: verbunden</string>
+    <string name="storyteller_missing">Storyteller: spielt nicht oder nicht installiert</string>
+    <string name="book">Buch: %1$s</string>
+    <string name="track">Titel: %1$s bei %2$s</string>
+    <string name="playing">Wiedergabe läuft</string>
+    <string name="paused">Pausiert</string>
+    <string name="waiting_for_reader">Warte auf den Reader</string>
+    <string name="bluetooth_starting">Bluetooth startet</string>
+    <string name="bluetooth_problem">Bluetooth ist aus oder nicht verfügbar</string>
+    <plurals name="readers">
+        <item quantity="one">%d Reader verbunden</item>
+        <item quantity="other">%d Reader verbunden</item>
+    </plurals>
+    <string name="channel_name">Mitlesen</string>
+    <string name="notification_text">Sendet die Hörbuchstelle an den Reader</string>
+</resources>

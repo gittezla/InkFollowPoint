@@ -63,7 +63,7 @@ contiguous, sorted run that starts at `first_sentence`.
 ## Identifiers
 
 - **book_id**: take the main `dc:title`, apply Unicode NFC, convert to lower case, keep only letters and
-  digits (Unicode categories L and N), encode as UTF-8, CRC-32 (the zlib polynomial). "The Strange Case
+  decimal digits (Unicode categories L* and Nd), encode as UTF-8, CRC-32 (the zlib polynomial). "The Strange Case
   of Dr. Jekyll and Mr. Hyde" becomes `thestrangecaseofdrjekyllandmrhyde`.
 - **track key**: CRC-16/CCITT-FALSE (polynomial 0x1021, initial value 0xFFFF, no reflection, no final XOR)
   of the UTF-8 file name without folders. Check value: `123456789` gives `0x29B1`. Two audio files of the

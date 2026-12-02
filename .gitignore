@@ -25,3 +25,9 @@ dist/
 .venv/
 .idea/
 .vscode/
+
+# Android
+.gradle/
+local.properties
+*.apk
+*.aab

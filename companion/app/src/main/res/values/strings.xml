@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">InkFollowPoint</string>
+    <string name="intro">Play an audiobook in Storyteller, then open the book on the reader and choose \"Follow Audiobook\" in the reader menu.</string>
+    <string name="start">Start following</string>
+    <string name="stop">Stop following</string>
+    <string name="status_off">Following is off.</string>
+    <string name="storyteller_connected">Storyteller: connected</string>
+    <string name="storyteller_missing">Storyteller: not playing or not installed</string>
+    <string name="book">Book: %1$s</string>
+    <string name="track">Track: %1$s at %2$s</string>
+    <string name="playing">Playing</string>
+    <string name="paused">Paused</string>
+    <string name="waiting_for_reader">Waiting for the reader</string>
+    <string name="bluetooth_starting">Starting Bluetooth</string>
+    <string name="bluetooth_problem">Bluetooth is off or not available</string>
+    <plurals name="readers">
+        <item quantity="one">%d reader connected</item>
+        <item quantity="other">%d readers connected</item>
+    </plurals>
+    <string name="channel_name">Following</string>
+    <string name="notification_text">Sending the audiobook position to the reader</string>
+</resources>
