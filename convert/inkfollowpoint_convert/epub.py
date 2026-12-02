@@ -4,6 +4,8 @@ from __future__ import annotations
 import posixpath
 import re
 import xml.etree.ElementTree as ET
+import xml.parsers.expat
+from html.entities import html5
 import zipfile
 from dataclasses import dataclass, field
 from urllib.parse import unquote
@@ -23,6 +25,63 @@ TRACK_START_WINDOW_MS = 15000
 
 class ConvertError(Exception):
     pass
+
+
+# Elements whose text the reader does not count (CrossPoint VisibleTextUtils::isNonVisibleElement).
+NON_VISIBLE = {"head", "style", "script", "title", "rp"}
+
+
+def visible_text_ranges(xhtml: bytes) -> dict[str, tuple[int, int]]:
+    """Visible text offset at the start and the end of every element with an id.
+
+    Counts exactly like the reader's chapter parser (CrossPoint ChapterHtmlSlimParser): Unicode code
+    points of all character data inside <body>, outside head/style/script/title/rp, without collapsing
+    white space. HTML named entities count as their expansion, unknown ones as written. The reader finds
+    the page of a sentence from this offset, so both sides must count the same way.
+    """
+    ranges: dict[str, tuple[int, int]] = {}
+    open_ids: list[str | None] = []
+    state = {"offset": 0, "body": False, "hidden": 0}
+
+    def text(data: str) -> None:
+        if state["body"] and state["hidden"] == 0:
+            state["offset"] += len(data)
+
+    def start(name: str, attrs: dict[str, str]) -> None:
+        if name.lower() == "body":
+            state["body"] = True
+        if state["body"] and (state["hidden"] > 0 or name.lower() in NON_VISIBLE):
+            state["hidden"] += 1
+        element_id = attrs.get("id")
+        open_ids.append(element_id)
+        if element_id:
+            ranges[element_id] = (state["offset"], state["offset"])
+
+    def end(name: str) -> None:
+        if state["hidden"] > 0:
+            state["hidden"] -= 1
+        element_id = open_ids.pop() if open_ids else None
+        if element_id:
+            ranges[element_id] = (ranges[element_id][0], state["offset"])
+        if name == "body":
+            state["body"] = False
+
+    def default(data: str) -> None:
+        if len(data) >= 3 and data[0] == "&" and data[-1] == ";":
+            text(html5.get(data[1:], data))
+
+    parser = xml.parsers.expat.ParserCreate()
+    parser.StartElementHandler = start
+    parser.EndElementHandler = end
+    parser.CharacterDataHandler = text
+    parser.SetParamEntityParsing(xml.parsers.expat.XML_PARAM_ENTITY_PARSING_NEVER)
+    parser.UseForeignDTD(True)
+    parser.DefaultHandlerExpand = default
+    try:
+        parser.Parse(xhtml, True)
+    except xml.parsers.expat.ExpatError as e:
+        raise ConvertError(f"text is not well-formed XHTML: {e}") from e
+    return ranges
 
 
 @dataclass
@@ -108,7 +167,7 @@ def build_timetable(zf: zipfile.ZipFile, book: Book, report: Report) -> TimeTabl
     tt = TimeTable(title=book.title)
     track_index: dict[str, int] = {}
     chapter_index: dict[str, int] = {}
-    ids_cache: dict[str, set[str]] = {}
+    ranges_cache: dict[str, dict[str, tuple[int, int]]] = {}
     spine_pos = {path: i for i, path in enumerate(book.spine)}
 
     overlays = []
@@ -135,21 +194,26 @@ def build_timetable(zf: zipfile.ZipFile, book: Book, report: Report) -> TimeTabl
             if not fragment:
                 report.warn(f"{smil_path}: entry without a sentence id skipped")
                 continue
-            if text_path not in ids_cache:
+            if text_path not in ranges_cache:
                 try:
-                    html = zf.read(text_path).decode("utf-8", "replace")
+                    xhtml = zf.read(text_path)
                 except KeyError as e:
                     raise ConvertError(f"{smil_path} points to missing file {text_path}") from e
-                ids_cache[text_path] = set(re.findall(r"""\bid\s*=\s*["']([^"']+)["']""", html))
-            if fragment not in ids_cache[text_path]:
+                try:
+                    ranges_cache[text_path] = visible_text_ranges(xhtml)
+                except ConvertError as e:
+                    raise ConvertError(f"{text_path}: {e}") from e
+            if fragment not in ranges_cache[text_path]:
                 raise ConvertError(f"sentence id {fragment} is not in {text_path}")
+            text_start, text_end = ranges_cache[text_path][fragment]
             if audio_path not in track_index:
                 track_index[audio_path] = len(tt.tracks)
                 tt.tracks.append(Track(posixpath.basename(audio_path)))
             if text_path not in chapter_index:
                 chapter_index[text_path] = len(tt.chapters)
                 tt.chapters.append(Chapter(spine_pos.get(text_path, 0xFFFF), text_path))
-            tt.sentences.append(Sentence(start, end, track_index[audio_path], chapter_index[text_path], fragment))
+            tt.sentences.append(Sentence(start, end, track_index[audio_path], chapter_index[text_path], fragment,
+                                         text_start, text_end))
 
     keys: dict[int, str] = {}
     for t in tt.tracks:

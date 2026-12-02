@@ -36,8 +36,8 @@ inkfollowpoint-convert                           ▼
 
 | Component | Folder | State |
 | --- | --- | --- |
-| `inkfollowpoint-convert` | [convert/](convert/) | 0.1.0, works on Storyteller 2.14 readaloud EPUBs |
-| Time table format | [docs/timetable-format.md](docs/timetable-format.md) | version 1 |
+| `inkfollowpoint-convert` | [convert/](convert/) | 0.2.0, works on Storyteller 2.14 readaloud EPUBs |
+| Time table format | [docs/timetable-format.md](docs/timetable-format.md) | version 2 |
 | Phone to reader protocol | [docs/protocol.md](docs/protocol.md) | version 1 |
 | Companion app for Android | [companion/](companion/) | 0.1.0, builds in CI, untested on a device |
 | Reader firmware (CrossPoint fork) | separate repository | stage 1 (page following) builds, untested |
@@ -74,12 +74,13 @@ What the converter does:
 
 - removes the audio files and SMIL documents and the Media Overlay entries from the package document;
   text, images, styles and the sentence `span` ids stay untouched
-- writes `META-INF/inkfollowpoint.ifp` (uncompressed, about 28 bytes per sentence)
+- writes `META-INF/inkfollowpoint.ifp` (uncompressed, about 36 bytes per sentence) with the timing and the
+  position of every sentence in the visible text of its chapter
 - checks that every sentence id exists in the text and that no two audio files collide
 - warns about alignment that looks wrong: sentences shorter than 300 ms, sentences at the very start of an
   audio file that otherwise belongs to another chapter (often a narrator's announcement), overlaps
 
-A 2 h 50 min public domain test book (1,241 sentences) shrinks from 82 MB to 336 KB; the time table is 34 KB.
+A 2 h 50 min public domain test book (1,241 sentences) shrinks from 82 MB to 346 KB; the time table is 43 KB.
 
 ## Companion app (Android)
 

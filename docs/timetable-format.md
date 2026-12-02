@@ -1,7 +1,8 @@
-# Time table format (IFP1)
+# Time table format (version 2)
 
 The reader edition of a book carries a small binary file, `META-INF/inkfollowpoint.ifp`, that maps
-positions in the audiobook to sentence ids in the text. It is stored uncompressed inside the EPUB, so a
+positions in the audiobook to sentences in the text: their ids and where they are in the visible text of
+their chapter. It is stored uncompressed inside the EPUB, so a
 reader can seek into it directly and binary-search it without unpacking it into RAM.
 
 All numbers are little endian. Strings are UTF-8 and end with a NUL byte; every string field holds the
@@ -12,7 +13,7 @@ offset of its string from the start of the string area.
 | Offset | Type | Field | Meaning |
 | --- | --- | --- | --- |
 | 0 | char[4] | magic | `IFP1` |
-| 4 | u16 | version | format version, currently 1 |
+| 4 | u16 | version | format version, currently 2 |
 | 6 | u16 | header_size | 48 |
 | 8 | u32 | book_id | CRC-32 of the normalised book title (see below) |
 | 12 | u16 | track_count | number of audio files |
@@ -47,15 +48,17 @@ Tracks are listed in the order in which the book first uses them.
 | 2 | u16 | reserved | 0 |
 | 4 | u32 | href | string: path of the document inside the EPUB |
 
-## Sentence table (16 bytes per sentence)
+## Sentence table (24 bytes per sentence)
 
 | Offset | Type | Field | Meaning |
 | --- | --- | --- | --- |
 | 0 | u32 | start_ms | start of the sentence in its audio file |
 | 4 | u32 | end_ms | end of the sentence in its audio file |
-| 8 | u16 | track | index into the track table |
-| 10 | u16 | chapter | index into the chapter table |
-| 12 | u32 | id | string: the sentence's element id in the text (`id` of its `span`) |
+| 8 | u32 | text_start | visible text offset of the sentence's first character in its chapter (see below) |
+| 12 | u32 | text_end | visible text offset just after its last character |
+| 16 | u16 | track | index into the track table |
+| 18 | u16 | chapter | index into the chapter table |
+| 20 | u32 | id | string: the sentence's element id in the text (`id` of its `span`) |
 
 Sentences are sorted by track, then by start time. The sentences of one audio file therefore form one
 contiguous, sorted run that starts at `first_sentence`.
@@ -68,6 +71,22 @@ contiguous, sorted run that starts at `first_sentence`.
 - **track key**: CRC-16/CCITT-FALSE (polynomial 0x1021, initial value 0xFFFF, no reflection, no final XOR)
   of the UTF-8 file name without folders. Check value: `123456789` gives `0x29B1`. Two audio files of the
   same book never share a key; the converter refuses such a book.
+
+## Visible text offset
+
+The position of a sentence in its chapter is counted the way CrossPoint's chapter parser counts its
+reading position, so the reader can find the page from the offset alone:
+
+- Parse the XHTML document with an XML parser (CrossPoint uses expat).
+- Count Unicode code points of all character data from the start of `<body>` (tag name compared without
+  case) to its end, without collapsing white space.
+- Do not count text inside `head`, `style`, `script`, `title` or `rp` elements.
+- An HTML named entity such as `&nbsp;` counts as its expansion; an unknown one counts as written.
+
+`text_start` is the count when the sentence's element starts, `text_end` the count when it ends.
+
+Version 1 had 16-byte sentences without text offsets. Readers that only know version 1 refuse version 2
+tables, and the other way round; convert the book again.
 
 ## Lookup
 

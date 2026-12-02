@@ -12,12 +12,12 @@ import zlib
 from dataclasses import dataclass, field
 
 MAGIC = b"IFP1"
-FORMAT_VERSION = 1
+FORMAT_VERSION = 2
 HEADER = struct.Struct("<4sHHIHHIIIIIIII")   # 48 bytes
 TRACK = struct.Struct("<HHIIII")             # 20 bytes
 CHAPTER = struct.Struct("<HHI")              # 8 bytes
-SENTENCE = struct.Struct("<IIHHI")           # 16 bytes
-assert HEADER.size == 48 and TRACK.size == 20 and CHAPTER.size == 8 and SENTENCE.size == 16
+SENTENCE = struct.Struct("<IIIIHHI")         # 24 bytes
+assert HEADER.size == 48 and TRACK.size == 20 and CHAPTER.size == 8 and SENTENCE.size == 24
 
 
 def normalize_title(title: str) -> str:
@@ -64,6 +64,8 @@ class Sentence:
     track: int
     chapter: int
     fragment: str
+    text_start: int = 0   # visible text offset of the sentence in its chapter, see visible_text_ranges()
+    text_end: int = 0
 
 
 @dataclass
@@ -103,7 +105,8 @@ class TimeTable:
         tracks = b"".join(TRACK.pack(t.key, 0, put(t.name), t.last_end_ms, t.first_sentence, t.sentence_count)
                           for t in self.tracks)
         chapters = b"".join(CHAPTER.pack(c.spine_index, 0, put(c.href)) for c in self.chapters)
-        sentences = b"".join(SENTENCE.pack(s.start_ms, s.end_ms, s.track, s.chapter, put(s.fragment))
+        sentences = b"".join(SENTENCE.pack(s.start_ms, s.end_ms, s.text_start, s.text_end, s.track, s.chapter,
+                                           put(s.fragment))
                              for s in self.sentences)
         tracks_off = HEADER.size
         chapters_off = tracks_off + len(tracks)
@@ -140,8 +143,9 @@ def read_timetable(data: bytes) -> TimeTable:
         spine, _r, href = CHAPTER.unpack_from(data, chapters_off + i * CHAPTER.size)
         tt.chapters.append(Chapter(spine, _string(data, strings_off, href)))
     for i in range(n_sentences):
-        start, end, track, chapter, frag = SENTENCE.unpack_from(data, sentences_off + i * SENTENCE.size)
-        tt.sentences.append(Sentence(start, end, track, chapter, _string(data, strings_off, frag)))
+        start, end, text_start, text_end, track, chapter, frag = SENTENCE.unpack_from(
+            data, sentences_off + i * SENTENCE.size)
+        tt.sentences.append(Sentence(start, end, track, chapter, _string(data, strings_off, frag), text_start, text_end))
     return tt
 
 

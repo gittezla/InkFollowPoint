@@ -6,7 +6,7 @@ import unittest
 import zipfile
 
 from inkfollowpoint_convert import cli
-from inkfollowpoint_convert.epub import TIMETABLE_PATH, ConvertError, convert, parse_clock
+from inkfollowpoint_convert.epub import TIMETABLE_PATH, ConvertError, convert, parse_clock, visible_text_ranges
 from inkfollowpoint_convert.timetable import (book_id, find_sentence, normalize_title, read_timetable,
                                               track_key)
 
@@ -24,6 +24,24 @@ class ClockTest(unittest.TestCase):
         self.assertEqual(parse_clock("7"), 7000)
         with self.assertRaises(ConvertError):
             parse_clock("soon")
+
+
+class VisibleTextTest(unittest.TestCase):
+    """The reader finds the page of a sentence by this offset; it must count like CrossPoint."""
+
+    def test_counts_code_points_inside_body_only(self):
+        x = ('<?xml version="1.0"?><html xmlns="http://www.w3.org/1999/xhtml"><head><title>T</title>'
+             '<style>p{}</style></head><body>\n<p><span id="a">Hi &amp; bye.</span> '
+             '<span id="b">Café&nbsp;ok</span></p><script>x</script><p id="c">End</p></body></html>')
+        self.assertEqual(visible_text_ranges(x.encode("utf-8")), {"a": (1, 10), "b": (11, 18), "c": (18, 21)})
+
+    def test_ruby_annotation_parentheses_are_not_counted(self):
+        x = '<html><body><ruby id="r">漢<rp>(</rp><rt>kan</rt><rp>)</rp></ruby><span id="s">x</span></body></html>'
+        self.assertEqual(visible_text_ranges(x.encode("utf-8")), {"r": (0, 4), "s": (4, 5)})
+
+    def test_broken_xhtml_fails(self):
+        with self.assertRaises(ConvertError):
+            visible_text_ranges(b"<html><body><p>open</body></html>")
 
 
 class IdentityTest(unittest.TestCase):
@@ -82,6 +100,12 @@ class ConvertTest(unittest.TestCase):
         self.assertEqual(tt.tracks[0].last_end_ms, 35000)
         starts = [s.start_ms for s in tt.sentences[:7]]
         self.assertEqual(starts, sorted(starts))
+        # Text offsets: each sentence span holds "<text> ", so they follow each other without gaps.
+        first = [s for s in tt.sentences if s.chapter == 0]
+        self.assertEqual(first[0].text_start, 0)
+        for a, b in zip(first, first[1:]):
+            self.assertEqual(a.text_end, b.text_start)
+            self.assertLess(a.text_start, a.text_end)
 
     def test_lookup_like_the_reader(self):
         k1, k2 = track_key("00001-00001.mp3"), track_key("00002-00001.mp3")

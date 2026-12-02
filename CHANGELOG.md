@@ -10,15 +10,19 @@ All notable changes to this project. Dates are in YYYY-MM-DD.
   with a sentence time table (`META-INF/inkfollowpoint.ifp`). Command line and Docker image, Python standard
   library only. Subcommands `convert` (files or folders), `info` and `lookup`. Reports suspicious alignment
   (very short sentences, sentences at the start of a foreign audio file, overlaps).
-- Time table format IFP1 ([docs/timetable-format.md](docs/timetable-format.md)).
+- Time table format ([docs/timetable-format.md](docs/timetable-format.md)).
 - Phone to reader protocol version 1 ([docs/protocol.md](docs/protocol.md)) with fixed UUIDs and check values.
 - Companion app 0.1.0 for Android 12 and newer (`companion/`): reads the Storyteller app's playback state
   through its media session and offers it to the reader over Bluetooth LE. Foreground service, English and
   German, no internet permission. CI builds a debug APK and runs the protocol unit tests.
+- Private data check for commits and pushes (`scripts/check_private_data.py`, `.githooks/`), also run in CI.
 
 ### Changed
 
+- `inkfollowpoint-convert` 0.2.0 writes time table format version 2: every sentence also carries its
+  visible text offset in the chapter (start and end), counted like CrossPoint's chapter parser. The reader
+  finds the page from it, because CrossPoint does not record ids on `span` elements as page anchors. Books
+  converted with 0.1.0 must be converted again.
 - Title normalisation for `book_id` keeps only letters and decimal digits (Unicode categories L* and Nd), so
   the Android app computes the same id with the standard library. Other digits such as Roman numerals or
-  superscripts are dropped. Books converted before this change should be converted again.
-- Private data check for commits and pushes (`scripts/check_private_data.py`, `.githooks/`), also run in CI.
+  superscripts are dropped.
