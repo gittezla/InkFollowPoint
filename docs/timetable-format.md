@@ -2,8 +2,8 @@
 
 The reader edition of a book carries a small binary file, `META-INF/inkfollowpoint.ifp`, that maps
 positions in the audiobook to sentences in the text: their ids and where they are in the visible text of
-their chapter. It is stored uncompressed inside the EPUB, so a
-reader can seek into it directly and binary-search it without unpacking it into RAM.
+their chapter. It is stored uncompressed inside the EPUB, so a reader gets at it without unpacking. The
+firmware loads the whole table into memory once, checks it, and binary-searches it there.
 
 The converter writes it ([converter.md](converter.md)), the firmware reads it ([firmware.md](firmware.md));
 the reasons for the layout are in [architecture.md](architecture.md).

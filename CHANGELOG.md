@@ -30,6 +30,8 @@ All notable changes to this project. Dates are in YYYY-MM-DD.
 - The README is now the whole explanation on one page: setting up, using it, how the Bluetooth link
   works, how the reader finds the sentence and the page, how the firmware differs from CrossPoint, and what
   to do when it does not work. The documents in `docs/` remain as the deeper reference.
+- `docs/security.md` and a section "Security" in the README: who can listen to the Bluetooth link, who can
+  interfere with it, what a bad file can do, what is left open and what could be added.
 
 ### Changed
 

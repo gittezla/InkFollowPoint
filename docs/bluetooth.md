@@ -200,6 +200,8 @@ off where others are within a few metres.
 
 Nothing is sent to the internet by any part of this project. The app does not have the permission.
 
+What someone can do beyond listening, such as pretending to be the phone, is in [security.md](security.md).
+
 ## Watching it yourself
 
 A BLE scanner app on a second phone shows the whole thing. Such apps are free in the app stores; they list

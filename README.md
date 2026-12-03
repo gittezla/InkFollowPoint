@@ -29,6 +29,7 @@ The documents in [docs/](docs/) go deeper into single parts; you do not need the
 - [How the firmware differs from CrossPoint](#how-the-firmware-differs-from-crosspoint)
 - [When it does not work](#when-it-does-not-work)
 - [Privacy](#privacy)
+- [Security](#security)
 - [State of the project](#state-of-the-project)
 - [More detail](#more-detail)
 
@@ -356,8 +357,9 @@ book plays. [docs/bluetooth.md](docs/bluetooth.md#watching-it-yourself) says how
 **The time table.** The converter writes a small binary file into the book, `META-INF/inkfollowpoint.ifp`.
 For every sentence it holds the start and end time in its audio file, and where the sentence is in the text
 of its chapter. The records have a fixed size and are sorted by audio file and start time, so the reader
-finds "the sentence spoken at minute 12:34 of audio file 3" with a binary search, in a file it can read
-straight from the SD card. A three-hour book needs 43 KB. Format:
+finds "the sentence spoken at minute 12:34 of audio file 3" with a binary search. The firmware loads the
+table into memory when follow mode starts: 43 KB for a three-hour book, about 15 KB per hour of audio. How
+long a book can be before that gets tight has not been tried. Format:
 [docs/timetable-format.md](docs/timetable-format.md).
 
 **Text offsets instead of pages.** An EPUB has no pages; they depend on the font and size you chose. So the
@@ -455,6 +457,31 @@ look. The full list is in [docs/troubleshooting.md](docs/troubleshooting.md).
   its number and compare.
 - The converter works offline. The Docker examples run it without network access.
 
+## Security
+
+Nothing in this project reaches your files, your accounts or the internet, and in its own code no way was
+found to read data from the phone or the reader over Bluetooth or to run code on them. The Bluetooth link
+itself is open on purpose, without pairing and without encryption. That has a price, and it needs someone
+within radio range (roughly ten metres) while following is on:
+
+| Weakness | What someone nearby can do |
+| --- | --- |
+| No encryption, no pairing | Read the book number, the position, the speed and the mark style. |
+| The book number is a checksum of the title | Guess the book by computing the number for a list of titles. |
+| A fixed service UUID | See that the phone runs InkFollowPoint and recognise it again by book and position. |
+| The reader takes the first phone it finds | Pretend to be the phone while the reader is searching: make it turn to other pages of the open book, change the mark, keep it awake. |
+| The phone advertises until you stop it | Find a phone on which "Stop following" was forgotten. |
+
+What keeps it small: nobody can connect to the reader, because it never advertises and its Bluetooth is off
+outside follow mode. The phone offers one value that can only be read, so a stranger cannot steer the
+audiobook. The reader takes nothing but 16 bytes of numbers, and wrong numbers find no sentence. The time
+table in a book is checked completely before it is used.
+
+What you can do: tap "Stop following" when you are done, and do not follow where it matters what
+strangers a few metres away learn. This is a review of the code by reading it, not an independent audit;
+the details, the limits of a fake phone and what could be added (a shared key, pairing) are in
+[docs/security.md](docs/security.md).
+
 ## State of the project
 
 | Component | Where | Version | State |
@@ -486,6 +513,7 @@ Everything above is complete in itself. These documents go deeper:
 | [docs/troubleshooting.md](docs/troubleshooting.md) | Every symptom with causes and fixes, and what to put into a report. |
 | [docs/architecture.md](docs/architecture.md) | The reasons for the design, decision by decision. |
 | [docs/bluetooth.md](docs/bluetooth.md) | The Bluetooth link in full: every step, every number, how to watch it. |
+| [docs/security.md](docs/security.md) | Who can listen, who can interfere, what a bad file can do, and what is left open. |
 | [docs/protocol.md](docs/protocol.md) | The 16 bytes the phone sends, and how the reader uses them. |
 | [docs/timetable-format.md](docs/timetable-format.md) | The binary time table inside the book, byte by byte. |
 | [docs/converter.md](docs/converter.md) | How the converter reads a readaloud EPUB; its options, warnings and errors. |

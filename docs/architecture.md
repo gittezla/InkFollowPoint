@@ -118,8 +118,11 @@ The reader is a microcontroller with little memory. The time table is built for 
 
 - fixed-size records, so sentence *n* is at a known place
 - sorted by audio file and start time, so a position is found by binary search
-- stored uncompressed in the EPUB (a zip file), so it can be read straight from the SD card
+- stored uncompressed in the EPUB (a zip file), so the reader loads it with one read, without unpacking
 - strings (ids, file names) in a separate area that the lookup never touches
+
+The firmware keeps the whole table in memory while follow mode is on: 43 KB for the three-hour test book,
+about 15 KB per hour of audio. How long a book can be before that gets tight has not been tried.
 
 It lives in `META-INF/`, where EPUB allows extra files, so the book stays a valid EPUB for every other
 reader. Format: [timetable-format.md](timetable-format.md).
@@ -193,6 +196,7 @@ was the simplest thing that could work, and on the X4 Pro it works well enough t
 - The converter: [converter.md](converter.md)
 - The time table: [timetable-format.md](timetable-format.md)
 - The Bluetooth link, step by step: [bluetooth.md](bluetooth.md)
+- Who can listen and who can interfere: [security.md](security.md)
 - The protocol: [protocol.md](protocol.md)
 - The companion app: [companion-app.md](companion-app.md)
 - The firmware: [firmware.md](firmware.md)
