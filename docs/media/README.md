@@ -70,11 +70,11 @@ are published is decided when the repository becomes public.
 
 | No. | Raw file | File in this folder | Used in | Length |
 | --- | --- | --- | --- | --- |
-| V1 | `V1.mp4` | `demo-firmware-update.gif` | setup | about 30 s |
-| V2 | `V2.mp4` | `demo-start.gif` | README (quick start), setup, bluetooth | about 40 s |
+| V1 | `V1.mp4` | `demo-firmware-update.gif` | README, setup | about 30 s |
+| V2 | `V2.mp4` | `demo-start.gif` | README, setup, bluetooth | about 40 s |
 | V3 | `V3.mp4` | `demo-follow.gif` | README (top), usage, firmware | 20 to 30 s |
-| V4 | `V4.mp4` | `demo-mark-styles.gif` | usage | about 30 s |
-| V5 | `V5.mp4` | `demo-jump.gif` | firmware | 15 to 20 s |
+| V4 | `V4.mp4` | `demo-mark-styles.gif` | README, usage | about 30 s |
+| V5 | `V5.mp4` | `demo-jump.gif` | README, firmware | 15 to 20 s |
 
 **V1, installing the firmware.**
 
@@ -125,13 +125,13 @@ are published is decided when the repository becomes public.
 | No. | Raw file | File in this folder | Used in | What it shows |
 | --- | --- | --- | --- | --- |
 | P1 | `P1.jpg` | `reader-sd-update.jpg` | setup | The screen "SD Card Firmware Update" with both firmware files in the list: the InkFollowPoint file and the official CrossPoint file. Taken together with V1. |
-| P2 | `P2.jpg` | `reader-menu.jpg` | setup | The reader menu of a converted book with the entry "Follow Audiobook" visible, if possible selected. |
-| P3 | `P3.jpg` | `reader-notes.jpg` | usage | A page with the note "Phone connected" or "Waiting for the phone" on it. The notes disappear after a few seconds; filming and taking a frame from the video is easier than a photo. |
+| P2 | `P2.jpg` | `reader-menu.jpg` | README, setup | The reader menu of a converted book with the entry "Follow Audiobook" visible, if possible selected. |
+| P3 | `P3.jpg` | `reader-notes.jpg` | README, usage | A page with the note "Phone connected" or "Waiting for the phone" on it. The notes disappear after a few seconds; filming and taking a frame from the video is easier than a photo. |
 | P4 | `P4.jpg` | `mark-underline.jpg` | usage, README | Mark style "Line under the text", close-up. |
 | P5 | `P5.jpg` | `mark-frame.jpg` | usage, README | Mark style "Frame", close-up. |
 | P6 | `P6.jpg` | `mark-gray.jpg` | usage, README | Mark style "Gray background", close-up. |
 | P7 | `P7.jpg` | `mark-bar.jpg` | usage, README | Mark style "Bar in the margin", close-up. |
-| P8 | `P8.jpg` | `mark-short.jpg` | usage | Length "About six words": a long sentence with only a part in its middle marked. Pause the audiobook in the middle of a long sentence. |
+| P8 | `P8.jpg` | `mark-short.jpg` | README, usage | Length "About six words": a long sentence with only a part in its middle marked. Pause the audiobook in the middle of a long sentence. |
 | P9 | `P9.jpg` | `mark-gray-closeup.jpg` | firmware | A macro shot of the gray background, close enough to see whether it is a dot pattern or the screen's own gray. The real gray needs the firmware build that draws it and text anti-aliasing switched on. |
 | P10 | `P10.jpg` | `gray-ghosting.jpg` | troubleshooting, firmware | Optional. Close-up of the gray background as a dot pattern with white letter shapes of the previous page showing through. Only possible with a firmware build that still uses the dot pattern, or with text anti-aliasing off. |
 | P11 | `P11.jpg` | `setup-overview.jpg` | architecture | Optional. Phone, reader and the computer in one picture, in the order of the diagram: where the book comes from, what plays it, what follows. |
@@ -149,10 +149,10 @@ phone; take all screenshots in the same mode, light mode prints better.
 | No. | Raw file | File in this folder | Used in | State of the app |
 | --- | --- | --- | --- | --- |
 | S1 | `S1.png` | `app-permission.png` | setup | Android's permission question for "Nearby devices" over the app. It only appears at the first "Start following"; to see it again, clear the app's permissions in the phone's settings or reinstall the app. |
-| S2 | `S2.png` | `app-off.png` | setup | Just opened, following off: chip "Off", "Following is off", "Not searching", no step ticked. |
+| S2 | `S2.png` | `app-off.png` | README, setup | Just opened, following off: chip "Off", "Following is off", "Not searching", no step ticked. |
 | S3 | `S3.png` | `app-waiting.png` | troubleshooting | Following on, book playing, no reader: Reader card "Waiting for the reader", the third step open. |
 | S4 | `S4.png` | `app-following.png` | README, setup, usage, companion app | Everything running, scrolled to the top: chip "Active"; Audiobook card "Playing" with book, audio file, position, speed and the three buttons; Reader card "1 reader connected" with last message, messages sent and book id. |
-| S5 | `S5.png` | `app-mark.png` | usage, companion app | The same state, scrolled down: the card "Mark on the reader" with the five styles and two lengths, and the card "How it works" with all three steps ticked. |
+| S5 | `S5.png` | `app-mark.png` | README, usage, companion app | The same state, scrolled down: the card "Mark on the reader" with the five styles and two lengths, and the card "How it works" with all three steps ticked. |
 | S6 | `S6.png` | `app-notification.png` | companion app | The notification shade pulled down with the notification "Sending the audiobook position to the reader". Clear all other notifications first. |
 | S7 | `S7.png` | `ble-scanner.png` | bluetooth | Optional. A BLE scanner app on a second phone, connected to the companion app: the InkFollowPoint service with its characteristic and a 16-byte value. |
 

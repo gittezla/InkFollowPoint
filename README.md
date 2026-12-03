@@ -14,6 +14,24 @@ the right page by itself and marks the sentence that is being spoken. The reader
 > has had first successful tests there. There are no releases yet, and nothing is ready for everyday use.
 > What exactly has been tested is listed under [State of the project](#state-of-the-project).
 
+This page explains the whole project: what it does, how to set it up and use it, and how it works inside.
+The documents in [docs/](docs/) go deeper into single parts; you do not need them to understand it.
+
+**Contents**
+
+- [What it does](#what-it-does)
+- [What you need](#what-you-need)
+- [How it works](#how-it-works)
+- [Setting it up](#setting-it-up)
+- [Using it](#using-it)
+- [How the Bluetooth link works](#how-the-bluetooth-link-works)
+- [How the reader finds the sentence and the page](#how-the-reader-finds-the-sentence-and-the-page)
+- [How the firmware differs from CrossPoint](#how-the-firmware-differs-from-crosspoint)
+- [When it does not work](#when-it-does-not-work)
+- [Privacy](#privacy)
+- [State of the project](#state-of-the-project)
+- [More detail](#more-detail)
+
 ## What it does
 
 - **The reader turns the pages.** When the voice reaches the end of a page, the next page appears, also across
@@ -64,31 +82,378 @@ inkfollowpoint-convert                           ▼
 4. **The reader** looks the position up in the time table, shows the page that holds the sentence and marks
    it. Between two messages it keeps time with its own clock.
 
-The design in detail, and why it is built this way: [docs/architecture.md](docs/architecture.md).
+The idea behind it: there are two kinds of data, and they take two paths.
 
-## Quick start
+- **Which sentence is spoken when** never changes while you listen. It is worked out once per book and
+  travels with the book on the SD card. This is the large part: about 36 bytes per sentence.
+- **Where the audiobook is right now** changes all the time but is tiny: 16 bytes. Only this goes over the
+  air.
 
-The full walk-through with every step is [docs/setup.md](docs/setup.md). In short:
+So the phone never needs the text of the book, the reader never needs the audio, and nothing readable is
+sent by radio.
 
-1. Install the InkFollowPoint firmware on the reader from the SD card (and keep the plain CrossPoint firmware
-   file on the card, as the way back).
-2. Convert the book and copy the result to the reader:
+## Setting it up
 
-   ```sh
-   cd convert
-   python -m inkfollowpoint_convert "My Book (readaloud).epub"
-   # writes "My Book (follow).epub" next to it
-   ```
+About half an hour for the first book; every further book is one command and one copy. The same steps with
+more explanation are in [docs/setup.md](docs/setup.md).
 
-3. Install the companion app on the phone, open it and tap "Start following".
-4. Play the audiobook in Storyteller.
-5. On the reader, open the converted book and choose "Follow Audiobook" in the reader menu.
+### 1. Put the firmware on the reader
 
-> **Media to add [V2], video `docs/media/demo-start.gif`:** steps 3 to 5 in one take, from "Start following"
-> in the app to the first marked sentence on the reader. About 40 seconds.
+The InkFollowPoint firmware is CrossPoint with one addition. Installing it is an ordinary CrossPoint update
+from the SD card; books, settings and reading positions stay where they are.
 
-> **Media to add [S4], screenshot `docs/media/app-following.png`:** the app while it follows: status
-> "Active", an audiobook playing, "1 reader connected", all three steps ticked.
+1. Copy two files to the SD card: the InkFollowPoint firmware for the X4 Pro (a `.bin` file; until there
+   are releases, a build of the firmware repository) and the official CrossPoint firmware for the X4 Pro.
+   The second one is your way back.
+2. On the reader open Settings, General, "SD Card Firmware Update", choose the InkFollowPoint file and
+   confirm. The reader checks the file, writes it and restarts.
+3. Leave the CrossPoint file on the card. To go back, install it the same way.
+
+If your reader still runs the firmware it came with: install the official CrossPoint first, as the
+CrossPoint project describes for your device, then continue here. InkFollowPoint is the same kind of file as
+CrossPoint, but this two-step way is the only one that has been tested.
+
+> **Media to add [V1], video `docs/media/demo-firmware-update.gif`:** choosing the file, the confirmation, the
+> progress and the restart. About 30 seconds, cut where it only waits.
+
+### 2. Convert a book
+
+Storyteller keeps each aligned book as one file whose name ends in `(readaloud).epub`. The converter makes
+the edition for the reader from it:
+
+```sh
+cd convert
+
+# one book; the result is written next to it as "<name> (follow).epub"
+python -m inkfollowpoint_convert "/path/to/My Book (readaloud).epub"
+
+# or a whole library, results into another folder, books that are up to date are skipped
+python -m inkfollowpoint_convert /path/to/library -d /path/to/reader-books --skip-existing
+```
+
+With Docker instead of Python:
+
+```sh
+docker build -t inkfollowpoint-convert convert/
+docker run --rm --network none --user "$(id -u):$(id -g)" \
+  -v /path/to/library:/books:ro -v /path/to/reader-books:/out \
+  inkfollowpoint-convert /books -d /out --skip-existing
+```
+
+Copy `My Book (follow).epub` to the reader's SD card like any other EPUB. Two rules: convert the file your
+phone plays, and convert again whenever Storyteller has aligned the book again, because the times change.
+
+### 3. Install the companion app
+
+1. Install the APK on the phone. Until there are releases, CI builds one for every change (workflow
+   "Companion app", artifact `inkfollowpoint-companion-debug`).
+2. Open **InkFollowPoint** and tap **Start following**.
+3. Allow **Nearby devices**. That is Android's name for the Bluetooth permission; the app needs it to be
+   found by the reader. Notifications are optional.
+
+> **Media to add [S2], screenshot `docs/media/app-off.png`:** the app right after the first start, following
+> off.
+
+### 4. Follow for the first time
+
+1. **Phone:** following is on in InkFollowPoint (the chip at the top says "Active").
+2. **Phone:** play the book in Storyteller.
+3. **Reader:** open `My Book (follow)`, open the reader menu and choose **Follow Audiobook**.
+
+The reader shows "Waiting for the phone" and, a few seconds later, "Phone connected". It jumps to the page
+the voice is on and marks the sentence.
+
+> **Media to add [V2], video `docs/media/demo-start.gif`:** these three steps in one take, from "Start
+> following" in the app to the first marked sentence on the reader. About 40 seconds.
+
+> **Media to add [P2], photo `docs/media/reader-menu.jpg`:** the reader menu with the entry "Follow
+> Audiobook".
+
+## Using it
+
+More about everyday use is in [docs/usage.md](docs/usage.md).
+
+### The app
+
+The app has one screen: the main switch, a card for the audiobook, a card for the reader, the choice of
+mark, and the three steps of a session, ticked as they are fulfilled.
+
+> **Media to add [S4], screenshot `docs/media/app-following.png`:** the upper half of the screen while it
+> follows: status "Active", an audiobook playing, "1 reader connected".
+
+> **Media to add [S5], screenshot `docs/media/app-mark.png`:** the lower half: the card "Mark on the reader"
+> with the five styles and the two lengths, and the three ticked steps.
+
+- **Audiobook** shows what Storyteller is doing: book, audio file, position, speed. The buttons **−15 s**,
+  **Play / Pause** and **+15 s** steer Storyteller's player, like the buttons of a headset. **Open
+  Storyteller** brings the Storyteller app to the front.
+- **Reader** shows whether a reader is connected, when the last message went out, and the book id the reader
+  compares with its own book.
+- The colored dots follow one rule: green is good, amber is waiting, gray is off.
+
+### The mark
+
+| Style | What the reader draws |
+| --- | --- |
+| Line under the text | A line under every line of the spoken text. The calmest style, and the default. |
+| Frame | A frame around the spoken text, one per text line. |
+| Gray background | The spoken text on gray, like a text marker. |
+| Bar in the margin | A bar in the left margin next to the lines that hold the spoken text. |
+| None, only turn pages | No mark. The reader only turns the pages. |
+
+The length is either the **whole sentence** or **about six words** around the voice. The short mark is an
+estimate: the book has times for sentences, not for words, so the reader assumes a sentence is spoken
+evenly. Inside a long sentence it can be a few words early or late.
+
+A change in the app shows on the reader at once. The mark moves at most once a second. Pages with a picture
+are turned but get no mark, because repainting them takes too long.
+
+> **Media to add [V4], video `docs/media/demo-mark-styles.gif`:** the phone and the reader in one picture;
+> tap through the styles in the app and show the reader change each time. About 30 seconds.
+
+> **Media to add [P8], photo `docs/media/mark-short.jpg`:** a long sentence with the short mark in its middle.
+
+### While you listen
+
+- **Pause:** the mark stays on the sentence where the voice stopped.
+- **Jump, another chapter, another speed:** the reader goes there. A chapter it has not shown before takes
+  a moment longer, because CrossPoint lays it out first.
+- **Turning pages by hand:** you can look ahead or back. The reader leaves you there until the voice reaches
+  the next page, then returns to the voice.
+- **Sleep:** while the book plays, the reader does not fall asleep by itself. When it does sleep, follow mode
+  ends; after waking up, choose "Follow Audiobook" again. Follow mode is never on after a restart.
+- **Ending:** choose "Follow Audiobook" again, or just stop listening. After ten minutes without news from
+  the phone the reader switches follow mode off.
+
+> **Media to add [V5], video `docs/media/demo-jump.gif`:** a jump: tap "+15 s" a few times or pick another
+> chapter in Storyteller, and the reader lands on the new page.
+
+### Notes on the reader
+
+| Note | Meaning |
+| --- | --- |
+| Waiting for the phone | Follow mode is on and looks for a phone with the companion app. |
+| Phone connected | Found one. From now on the reader follows. |
+| Phone plays another book | The phone plays a book other than the one open here. |
+| Turn off the page turner first | CrossPoint's Bluetooth page turner is on. Both use the same radio, so only one can run. |
+| Following not possible | Bluetooth could not be started, or the book's time table could not be read. |
+| Follow audiobook off | Follow mode has ended, by your choice or after ten minutes of silence. |
+
+> **Media to add [P3], photo `docs/media/reader-notes.jpg`:** the reader with the note "Phone connected" on a
+> page.
+
+## How the Bluetooth link works
+
+For everyone who wants to know what happens between the two devices. The same explanation with more detail
+is in [docs/bluetooth.md](docs/bluetooth.md), the exact bytes in [docs/protocol.md](docs/protocol.md).
+
+**The kind of Bluetooth.** It is Bluetooth Low Energy (BLE), the energy-saving kind that fitness bands and
+sensors use, not the classic Bluetooth of headphones.
+
+**Who does what.** In BLE, a device that wants to be found sends short radio packets a few times a second
+(it *advertises*); a device that looks for it listens (it *scans*). After connecting, one side holds data
+and the other reads it.
+
+| | Phone (companion app) | Reader (follow mode) |
+| --- | --- | --- |
+| Finding | advertises | scans |
+| Connection | accepts it | opens it |
+| Data | holds it | reads it, and asks to be told about changes |
+
+That is the other way round than usual, where the small device advertises and the phone connects. It is
+done this way so that the reader decides by itself when its radio is on: outside follow mode its Bluetooth
+is not even started, which saves battery and memory.
+
+**What the phone offers.** One *service* (a named group of data) with one *characteristic* (a single value
+in it): the playback state, 16 bytes.
+
+| | UUID |
+| --- | --- |
+| Service | `6e770001-b24d-478c-b179-a619d9e01d94` |
+| State characteristic (read, notify) | `6e770002-b24d-478c-b179-a619d9e01d94` |
+
+A complete message, taken from the tests:
+
+```
+01 01 f3 c9 09 52 b1 29 40 e2 01 00 e2 04 07 00
+│  │  └────┬────┘ └─┬─┘ └────┬────┘ └─┬─┘ └─┬─┘
+│  │   book id    audio   position   speed  counter
+│  │  0x5209C9F3  file    123456 ms  1.25×    7
+│  │              0x29B1
+│  └ flags: playing (also: a seek happened, the mark style, short mark)
+└ protocol version 1
+```
+
+The book id is a checksum of the book title, the audio file number a checksum of the file name. The reader
+has both numbers in the book's time table and compares.
+
+**A session.**
+
+```mermaid
+sequenceDiagram
+    participant S as Storyteller app
+    participant C as Companion app
+    participant R as Reader
+    Note over C: Start following. The phone advertises<br/>the InkFollowPoint service
+    Note over R: Follow Audiobook. Load the time table,<br/>start Bluetooth, scan for the service
+    R->>C: connect, subscribe to the state
+    C->>R: state (read once, so the reader knows at once)
+    S->>C: playback starts
+    C->>R: state (playing, book, audio file, position, speed)
+    Note over R: look up the sentence, show its page, mark it
+    loop every 5 s while playing
+        C->>R: state (heartbeat)
+        Note over R: between messages, own clock times speed
+    end
+    S->>C: user jumps
+    C->>R: state with the seek flag
+    Note over R: go to the new place
+    S->>C: pause
+    C->>R: state (paused)
+    Note over R: the mark stays where the voice stopped
+```
+
+**Finding each other.** The phone sends about four advertisements a second, each with the service UUID and
+without the name of the phone. The reader listens in rounds: one second of scanning, then two seconds of
+rest if nothing was found. It usually hears the phone within a few seconds. The reader stores no address;
+every time it needs a phone, it looks for the service again. It takes the first phone it finds.
+
+**No pairing.** There is no PIN and no list of devices. Pairing would be needed to encrypt the link or to
+recognise a device later; InkFollowPoint needs neither, and what it sends is not readable text.
+
+**The connection.** A BLE connection is not a permanent stream. The two devices agree on a rhythm and meet
+on the radio once per interval; in between both radios sleep. The reader asks for a slow rhythm (every 100
+to 200 ms), because only about twelve short messages a minute travel on this link. A message therefore
+arrives within about a fifth of a second.
+
+**What is sent when.** The phone sends a new state when something changes (play, pause, a jump, the next
+audio file, the speed, the mark style) and every five seconds while the book plays. The reader does not need
+a message per sentence: it knows the times of all sentences and counts forward with its own clock,
+multiplied by the playback speed. The five-second heartbeat corrects the drift between the two clocks and
+proves that the phone is still there.
+
+**When the link breaks.**
+
+| What happens | What the reader does |
+| --- | --- |
+| A message is lost | The next heartbeat corrects it within five seconds. |
+| No message for 20 seconds | Treats playback as paused: the page stands, no turning by its own clock. |
+| The phone goes out of range | Notices after 6 seconds, scans again, follows again when the phone is back. |
+| No message about the open book for 10 minutes | Switches follow mode off, and its Bluetooth with it. |
+| The audiobook player is closed while playing | The app sends the last state once more as "paused"; the reader stays on the sentence. |
+
+**Sharing the radio.** The reader's chip has one radio for Wi-Fi, CrossPoint's Bluetooth page turner and
+follow mode, and the Bluetooth software needs about 50 KB of the reader's scarce memory while it runs. So
+follow mode starts Bluetooth when it is switched on and shuts it down completely when it ends, refuses to
+start while the page turner is on, and ends before the reader sleeps or uses Wi-Fi.
+
+**Watching it yourself.** A BLE scanner app on a second phone shows all of this: a device without a name
+that advertises the service above, one characteristic, 16 bytes that change every five seconds while the
+book plays. [docs/bluetooth.md](docs/bluetooth.md#watching-it-yourself) says how.
+
+## How the reader finds the sentence and the page
+
+**The time table.** The converter writes a small binary file into the book, `META-INF/inkfollowpoint.ifp`.
+For every sentence it holds the start and end time in its audio file, and where the sentence is in the text
+of its chapter. The records have a fixed size and are sorted by audio file and start time, so the reader
+finds "the sentence spoken at minute 12:34 of audio file 3" with a binary search, in a file it can read
+straight from the SD card. A three-hour book needs 43 KB. Format:
+[docs/timetable-format.md](docs/timetable-format.md).
+
+**Text offsets instead of pages.** An EPUB has no pages; they depend on the font and size you chose. So the
+time table does not say "page 12" but "this sentence starts at character 5,310 of the visible text of
+chapter 3". CrossPoint already keeps this number for every page it lays out, for its own reading position.
+The reader asks its layout which page holds that character, and gets the right answer for your font. For
+this to work the converter counts characters exactly as CrossPoint does; both sides are tested against the
+same chapter.
+
+**From a message to a page.** Several times a second, follow mode does this:
+
+1. Take the last reported position. If the book plays, add the time since the message arrived, multiplied
+   by the speed, and half a second of lead for the way of the message and the slow screen.
+2. Look up the sentence for that position in the time table.
+3. Estimate the place inside the sentence: a third into its time is a third into its characters. That is
+   why a sentence that runs over a page break turns the page when the voice gets there, not at its start.
+4. If that place is on another page, show that page. If only the sentence changed, draw the same page again
+   with the mark at the new place.
+
+**Drawing the mark.** Moving the mark is an ordinary render of the same page with CrossPoint's fast refresh,
+at most once a second, without the black flash of a full refresh. The line, the frame and the bar are drawn
+over the text. The gray background is a fine pattern of black dots under the text; on the X4 Pro with text
+anti-aliasing on, it is instead the screen's own gray, which the panel can show in the same pass as the
+smoothed edges of letters (built, not yet confirmed on a device).
+
+More about each step: [docs/architecture.md](docs/architecture.md) for the reasons behind the design,
+[docs/firmware.md](docs/firmware.md) for follow mode, [docs/converter.md](docs/converter.md) and
+[docs/companion-app.md](docs/companion-app.md) for the other two parts.
+
+## How the firmware differs from CrossPoint
+
+In one sentence: the fork is CrossPoint 2.1.0-rc plus follow mode, and nothing else. It lives in its own
+repository, because it carries CrossPoint's history and licenses.
+
+Compared with the CrossPoint commit it is based on, the fork
+
+- touches **20 of about 1,200 files**
+- adds **1,586 lines** and removes 25
+- of these, 1,046 lines are in 9 new files and 540 lines are additions to 11 existing files
+- CrossPoint's own code is about 247,000 lines of C and C++, so the fork is well under one percent of it
+
+| Part | Files | Lines added / removed | What |
+| --- | --- | --- | --- |
+| New library `lib/FollowAlong` | 5 new | 583 / 0 | The Bluetooth link to the phone; reading and searching the time table |
+| New `FollowMode` | 2 new | 247 / 0 | Follow mode for one open book: answers "where is the voice now" |
+| New host test | 2 new | 216 / 0 | Checks that CrossPoint counts text exactly like the converter |
+| Reader screen and its menu | 4 changed | 445 / 23 | Asking follow mode, turning to the page, drawing the mark, the menu entry |
+| Drawing (`GfxRenderer`) | 2 changed | 44 / 0 | One new function for the gray mark |
+| `main.cpp` | 1 changed | 31 / 2 | Keeps page turner, Wi-Fi, sleep and CPU scaling off the radio while follow mode has it |
+| Texts (English, German) | 2 changed | 16 / 0 | The menu entry and six notes |
+| Build files | 2 changed | 4 / 0 | The build flag, registering the test |
+
+Everything the fork adds is inside `#if INKFOLLOWPOINT`. Only the X4 Pro builds set that flag; without it
+the source builds plain CrossPoint.
+
+**What it does not touch:** the start of the firmware, the partition layout, both update paths (SD card and
+online), settings, the book cache, reading positions, every file format on the SD card, the display driver,
+fonts and page layout, CrossPoint's own Bluetooth page turner, Wi-Fi, sync and all other screens. Follow
+mode keeps no setting and writes no file of its own.
+
+**What you notice:** with a book that has a time table, the reader menu has one more entry. While follow
+mode is off, the reader behaves like CrossPoint. The firmware version carries `ifp`. The online update in
+the settings still points at CrossPoint's releases; installing one replaces InkFollowPoint with plain
+CrossPoint.
+
+The table with every single file is in
+[docs/firmware.md](docs/firmware.md#how-the-fork-differs-from-crosspoint).
+
+## When it does not work
+
+Start with the app: the card "How it works" ticks three steps, and the first one without a tick is where to
+look. The full list is in [docs/troubleshooting.md](docs/troubleshooting.md).
+
+| Symptom | Likely cause and fix |
+| --- | --- |
+| Nothing happens after "Start following" | The permission "Nearby devices" is missing. Allow it in the phone's settings for the app. |
+| App: "Storyteller is not running" | Open Storyteller. The app looks for it every ten seconds. |
+| Reader: "Follow Audiobook" is not in the menu | The open book has no time table. Open the file ending in `(follow).epub`. Or the reader runs plain CrossPoint. |
+| Reader: "Turn off the page turner first" | Switch CrossPoint's Bluetooth page turner off, wait a few seconds, try again. |
+| Reader: "Following not possible" | Right after switching off and on: wait ten seconds. With one book only: convert it again. Always: restart the reader. |
+| Reader stays on "Waiting for the phone" | The app must say "Waiting for the reader". Bring the devices close together. Stop and start following. |
+| Reader: "Phone plays another book" | The titles differ. Convert the file that Storyteller plays and copy it again. |
+| Connected, but nothing moves | The book is paused, the voice is in a part without text (music, introduction), or the page has a picture. |
+| The mark is a sentence off in places | That is Storyteller's alignment. The converter warns about doubtful places. |
+| White letter shapes in the gray background | Letters of the previous page show through the dot pattern. Set "Refresh Frequency" on the reader to 1 page, or choose another style. |
+
+## Privacy
+
+- The companion app asks for Bluetooth and, optionally, for permission to show its notification. It has no
+  internet permission, no analytics, no accounts, and it stores nothing but your choice of mark.
+- Over the air go a 32-bit number computed from the book title, a 16-bit number for the audio file, the
+  position, the speed and the mark style. Titles and text stay on the devices.
+- The link is not encrypted. Someone nearby with a Bluetooth tool could read these numbers while following
+  is on. A title cannot be read off the book number, but someone who suspects a certain title can compute
+  its number and compare.
+- The converter works offline. The Docker examples run it without network access.
 
 ## State of the project
 
@@ -107,34 +472,30 @@ Known limits:
   the mark is off.
 - Pages with pictures are turned but get no mark.
 - Follow mode and CrossPoint's Bluetooth page turner cannot run at the same time.
+- Android only, Storyteller only.
 - No releases yet: the app comes out of CI as a debug build, the firmware as a build of the fork.
 
-## Documentation
+## More detail
 
-For using it:
-
-| Document | What is in it |
-| --- | --- |
-| [docs/setup.md](docs/setup.md) | From nothing to the first followed page: firmware, converter, app, and the way back to plain CrossPoint. |
-| [docs/usage.md](docs/usage.md) | Everyday use: the app screen, the mark styles, pausing, jumping, sleep, what the notes on the reader mean. |
-| [docs/troubleshooting.md](docs/troubleshooting.md) | When it does not follow: symptoms, causes, fixes. |
-
-For understanding and changing it:
+Everything above is complete in itself. These documents go deeper:
 
 | Document | What is in it |
 | --- | --- |
-| [docs/architecture.md](docs/architecture.md) | The parts, the data that flows between them, and the reasons for the design. |
-| [docs/converter.md](docs/converter.md) | How the converter reads a readaloud EPUB and builds the reader edition. |
-| [docs/timetable-format.md](docs/timetable-format.md) | The binary time table inside the book, byte by byte. |
-| [docs/bluetooth.md](docs/bluetooth.md) | How the Bluetooth link works, explained from the ground up: finding each other, connecting, what is sent, what happens when the link breaks. |
+| [docs/setup.md](docs/setup.md) | Setting up with every step explained, and the way back to plain CrossPoint. |
+| [docs/usage.md](docs/usage.md) | The app screen line by line, the mark styles, pausing, jumping, sleep. |
+| [docs/troubleshooting.md](docs/troubleshooting.md) | Every symptom with causes and fixes, and what to put into a report. |
+| [docs/architecture.md](docs/architecture.md) | The reasons for the design, decision by decision. |
+| [docs/bluetooth.md](docs/bluetooth.md) | The Bluetooth link in full: every step, every number, how to watch it. |
 | [docs/protocol.md](docs/protocol.md) | The 16 bytes the phone sends, and how the reader uses them. |
+| [docs/timetable-format.md](docs/timetable-format.md) | The binary time table inside the book, byte by byte. |
+| [docs/converter.md](docs/converter.md) | How the converter reads a readaloud EPUB; its options, warnings and errors. |
 | [docs/companion-app.md](docs/companion-app.md) | How the Android app reads Storyteller and talks Bluetooth LE. |
-| [docs/firmware.md](docs/firmware.md) | How the fork differs from CrossPoint, file by file, and how follow mode works inside: radio, timing, page finding, drawing the mark. |
+| [docs/firmware.md](docs/firmware.md) | Every file the fork touches, and follow mode inside: radio, timing, page finding, drawing the mark. |
 | [docs/development.md](docs/development.md) | Building and testing every part, CI, the privacy check. |
-| [docs/media/README.md](docs/media/README.md) | The list of pictures and videos this documentation still needs. |
+| [docs/media/README.md](docs/media/README.md) | The numbered list of pictures and videos this documentation still needs. |
 | [CHANGELOG.md](CHANGELOG.md) | What changed. |
 
-## Repository layout
+Repository layout:
 
 ```
 convert/      inkfollowpoint-convert: Python package, tests, Dockerfile
@@ -144,19 +505,6 @@ examples/     Docker Compose example for the converter
 scripts/      privacy check for commits and pushes
 .githooks/    git hooks that run the privacy check
 ```
-
-The firmware is a fork of CrossPoint and lives in its own repository, because it carries CrossPoint's
-history and licenses. It changes 20 of CrossPoint's roughly 1,200 files and adds about 1,600 lines;
-[docs/firmware.md](docs/firmware.md#how-the-fork-differs-from-crosspoint) lists every one of them.
-
-## Privacy
-
-- The companion app asks for Bluetooth and, optionally, for permission to show its notification. It has no
-  internet permission, no analytics, no accounts, and it stores nothing but your choice of mark.
-- Over the air go a 32-bit number computed from the book title, a 16-bit number for the audio file, the
-  position, the speed and the mark style. Titles and text stay on the devices. The link is not encrypted;
-  someone nearby with a Bluetooth scanner could read these numbers while following is on.
-- The converter works offline. The Docker examples run it without network access.
 
 ## Contributing
 
