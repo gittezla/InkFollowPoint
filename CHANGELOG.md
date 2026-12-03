@@ -31,6 +31,8 @@ All notable changes to this project. Dates are in YYYY-MM-DD.
   background or none) and how much (whole sentence or about six words); a play and pause button for the
   audiobook; a link to the source. Protocol: the choice travels in flags bits 2 to 5, older apps and readers
   keep working.
+- Companion app 0.3.1: English only. The German translation is gone, and numbers no longer follow the
+  phone's language.
 - Firmware (separate repository): underlining tested on a device; the mark styles above.
 - Firmware (separate repository): first device test of page following passed; the spoken sentence is now
   underlined (not yet tested on a device). No change to the converter, the app or the formats.

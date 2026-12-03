@@ -221,7 +221,7 @@ class MainActivity : Activity() {
                     if (seconds < 2) getString(R.string.last_message_now) else getString(R.string.last_message_ago, seconds)
                 }
             }
-            sent.text = String.format(Locale.getDefault(), "%d", s.sentCount)
+            sent.text = String.format(Locale.ROOT, "%d", s.sentCount)
             bookId.text = s.bookId?.let { String.format(Locale.ROOT, "%08X", it) } ?: getString(R.string.book_id_none)
         }
 
@@ -240,8 +240,9 @@ class MainActivity : Activity() {
     }
 
     private fun formatSpeed(speed: Float): String {
-        val text = String.format(Locale.getDefault(), "%.2f", speed)
-        return text.trimEnd('0').trimEnd('.', ',')
+        // The app is English only, so numbers do not follow the phone's language either.
+        val text = String.format(Locale.ROOT, "%.2f", speed)
+        return text.trimEnd('0').trimEnd('.')
     }
 
     companion object {

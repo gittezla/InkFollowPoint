@@ -11,8 +11,8 @@ android {
         applicationId = "org.inkfollowpoint.companion"
         minSdk = 31
         targetSdk = 35
-        versionCode = 4
-        versionName = "0.3.0"
+        versionCode = 5
+        versionName = "0.3.1"
         // Where the source lives. Set by the build (CI passes its own repository), so the address is in the app but
         // not in the source; empty hides the link.
         resValue("string", "project_url", System.getenv("IFP_PROJECT_URL") ?: "")
@@ -48,8 +48,6 @@ android {
 
     lint {
         abortOnError = true
-        // The app has no network access and no translations beyond English and German.
-        disable += setOf("MissingTranslation")
     }
 }
 
