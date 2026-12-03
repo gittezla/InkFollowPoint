@@ -68,7 +68,9 @@ All notable changes to this project. Dates are in YYYY-MM-DD.
     fields out of range, random changes) under the address and undefined-behaviour sanitizers.
   - Time tables above 4 MB are refused. Measured: a table needs about 15 KB per hour of audio, 0.9 MB for
     50 hours, which the X4 Pro's 8 MB of extra memory holds easily; the table therefore stays in memory.
-  - Figures for sizing are written to the serial log: the size of the table, free memory when follow mode
+  - Figures for sizing are collected in every session and appended to `inkfollowpoint-log.txt` on the SD
+    card, if the listener has put a file of that name there (readers with a locked USB port show no log);
+    they also go to the serial log: the size of the table, free memory when follow mode
     starts and when Bluetooth is up, the unused part of the Bluetooth task's stack, and the battery level
     at the start and the end of a session.
 - Firmware (separate repository): mark styles tested on a device. On the X4 Pro the gray background is now

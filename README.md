@@ -420,18 +420,18 @@ licenses.
 Compared with the CrossPoint commit it is based on, the fork
 
 - touches **26 of about 1,200 files**
-- adds **2,396 lines** and removes 25
-- of these, 1,768 lines are in 14 new files and 628 lines are additions to 12 existing files
-- a third of the added lines, 810, are tests that run on a computer and never reach the reader
+- adds **2,514 lines** and removes 25
+- of these, 1,885 lines are in 14 new files and 629 lines are additions to 12 existing files
+- about a third of the added lines, 810, are tests that run on a computer and never reach the reader
 - CrossPoint's own code is about 247,000 lines of C and C++, so what the fork adds to the firmware itself
   is well under one percent of it
 
 | Part | Files | Lines added / removed | What |
 | --- | --- | --- | --- |
-| New library `lib/FollowAlong` | 7 new | 646 / 0 | The Bluetooth link to the phone; decoding its message; reading and searching the time table |
-| New `FollowMode` | 2 new | 314 / 0 | Follow mode for one open book: answers "where is the voice now" |
+| New library `lib/FollowAlong` | 7 new | 689 / 0 | The Bluetooth link to the phone; decoding its message; reading and searching the time table |
+| New `FollowMode` | 2 new | 388 / 0 | Follow mode for one open book: answers "where is the voice now" |
 | New host tests | 5 new | 808 / 0 | CrossPoint counts text exactly like the converter; time table and message are read correctly and broken ones are refused |
-| Reader screen and its menu | 4 changed | 528 / 23 | Asking follow mode, turning to the page, drawing the mark, laying out the next chapter ahead, the menu entry |
+| Reader screen and its menu | 4 changed | 529 / 23 | Asking follow mode, turning to the page, drawing the mark, laying out the next chapter ahead, the menu entry |
 | Settings screen | 1 changed | 4 / 0 | Leaves out "Check for Updates" |
 | Drawing (`GfxRenderer`) | 2 changed | 44 / 0 | One new function for the gray mark |
 | `main.cpp` | 1 changed | 31 / 2 | Keeps page turner, Wi-Fi, sleep and CPU scaling off the radio while follow mode has it |
@@ -448,7 +448,8 @@ the way back to CrossPoint, go through the SD card.
 **What it does not touch:** the start of the firmware, the partition layout, the update from the SD card,
 the settings file, the book cache, reading positions, every file format on the SD card, the display driver,
 fonts and page layout, CrossPoint's own Bluetooth page turner, Wi-Fi, sync and all other screens. Follow
-mode keeps no setting and writes no file of its own; the pages it lays out ahead are CrossPoint's ordinary
+mode keeps no setting and writes no file of its own, unless you ask it for
+[measurements](docs/firmware.md#measuring-on-the-device); the pages it lays out ahead are CrossPoint's ordinary
 cache files.
 
 **What you notice:** with a book that has a time table, the reader menu has one more entry. The settings

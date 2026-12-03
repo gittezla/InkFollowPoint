@@ -22,9 +22,9 @@ update, and nothing else.
 **The numbers.** Compared with the CrossPoint commit it is based on (`a2b0d48`), the fork
 
 - touches 26 of about 1,200 files
-- adds 2,396 lines and removes 25
-- of these, 1,768 lines are in 14 new files, and 628 lines are additions to 12 existing files
-- a third of the added lines, 810, are tests that run on a computer and never reach the reader
+- adds 2,514 lines and removes 25
+- of these, 1,885 lines are in 14 new files, and 629 lines are additions to 12 existing files
+- about a third of the added lines, 810, are tests that run on a computer and never reach the reader
 - CrossPoint's own code in `src/` and `lib/` is about 247,000 lines of C and C++, so what the fork adds to
   the firmware itself is well under one percent of it
 
@@ -32,21 +32,21 @@ update, and nothing else.
 
 | File | New or changed | Lines added / removed | What |
 | --- | --- | --- | --- |
-| `lib/FollowAlong/src/FollowLink.cpp` | new | 286 / 0 | The Bluetooth link to the phone |
-| `lib/FollowAlong/include/FollowLink.h` | new | 74 / 0 | |
+| `lib/FollowAlong/src/FollowLink.cpp` | new | 311 / 0 | The Bluetooth link to the phone |
+| `lib/FollowAlong/include/FollowLink.h` | new | 92 / 0 | |
 | `lib/FollowAlong/src/FollowState.cpp` | new | 42 / 0 | Decoding the phone's 16-byte message |
 | `lib/FollowAlong/include/FollowState.h` | new | 33 / 0 | |
 | `lib/FollowAlong/src/FollowTimeTable.cpp` | new | 128 / 0 | Reading and searching the time table |
 | `lib/FollowAlong/include/FollowTimeTable.h` | new | 72 / 0 | |
 | `lib/FollowAlong/library.json` | new | 11 / 0 | Declares the library to the build |
-| `src/activities/reader/FollowMode.cpp` | new | 235 / 0 | Follow mode for one open book |
-| `src/activities/reader/FollowMode.h` | new | 79 / 0 | |
+| `src/activities/reader/FollowMode.cpp` | new | 286 / 0 | Follow mode for one open book, and its figures for the measurement file |
+| `src/activities/reader/FollowMode.h` | new | 102 / 0 | |
 | `test/follow_offsets/FollowOffsetsTest.cpp` | new | 165 / 0 | Host test against the converter |
 | `test/follow_offsets/CMakeLists.txt` | new | 51 / 0 | |
 | `test/follow_table/FollowTableTest.cpp` | new | 556 / 0 | Host test: time table and message, also with broken input |
 | `test/follow_table/CMakeLists.txt` | new | 31 / 0 | |
 | `test/follow_table/stubs/Logging.h` | new | 5 / 0 | Empty log macros for the host test |
-| `src/activities/reader/EpubReaderActivity.cpp` | changed | 449 / 17 | The reader screen: asking follow mode, turning to the page, drawing the mark, laying out the next chapter ahead, stopping before sleep and Wi-Fi |
+| `src/activities/reader/EpubReaderActivity.cpp` | changed | 450 / 17 | The reader screen: asking follow mode, turning to the page, drawing the mark, laying out the next chapter ahead, stopping before sleep and Wi-Fi |
 | `src/activities/reader/EpubReaderActivity.h` | changed | 48 / 0 | |
 | `src/activities/reader/EpubReaderMenuActivity.cpp` | changed | 20 / 3 | The menu entry "Follow Audiobook" |
 | `src/activities/reader/EpubReaderMenuActivity.h` | changed | 11 / 3 | |
@@ -75,8 +75,9 @@ card.
 - The start of the firmware, the partition layout and the update from the SD card. That is why going back
   to CrossPoint works the same way as getting here.
 - Settings and their file, the book cache, reading positions, and every file format on the SD card. Follow
-  mode keeps no setting and writes no file of its own; a reader that goes back to CrossPoint finds
-  everything as it was.
+  mode keeps no setting and writes no file of its own (the one exception is the
+  [measurement file](#measuring-on-the-device), and only if you put it on the card); a reader that goes
+  back to CrossPoint finds everything as it was.
 - The display driver, the fonts, the layout of pages. The mark is drawn with CrossPoint's ordinary drawing
   functions, plus the one new function for the gray planes.
 - CrossPoint's Bluetooth page turner. Follow mode has its own small Bluetooth code and only makes sure the
@@ -356,16 +357,38 @@ All in one place. They are plain constants in the code; none is a setting.
 ## Measuring on the device
 
 Three figures were chosen from CrossPoint's numbers or by estimate and are not measured yet: the stack of
-the link task, the memory Bluetooth takes, and the battery follow mode costs. The firmware writes them to
-its log, which is on the USB serial port (115200 baud) and nowhere else:
+the link task, the memory Bluetooth takes, and the battery follow mode costs. The firmware collects them
+during every session and gives them out in two ways.
 
-| Log line | Says |
+**A file on the card, if you ask for it.** Put an empty text file named `inkfollowpoint-log.txt` into the
+top folder of the SD card. From then on every follow session appends a few lines to it when it ends:
+
+```
+InkFollowPoint 2.1.0-rc+ifp-a2b0d48: follow session of 62 min
+  time table: 43210 bytes, 1213 sentences
+  free memory at start: 181234 bytes internal, 7012345 bytes PSRAM
+  Bluetooth: took 51234 bytes of internal memory, largest free block then 65536 bytes
+  link task stack: 5120 of 8192 bytes never used
+  next chapter laid out ahead: 3 times, 14 pages, longest 640 ms
+  battery: 80% -> 71%
+```
+
+(The numbers here are made up.) Follow mode never creates the file; without it nothing is written. Delete
+the file to stop. This is the way for readers whose USB port is locked and shows no log.
+
+| Line | Says |
 | --- | --- |
-| `Follow mode on: table … bytes, … sentences; RAM free … internal, … PSRAM; battery …%` | The size of this book's table and the memory before Bluetooth starts. |
-| `Bluetooth up: internal RAM … -> … free, largest block …` | What starting the Bluetooth stack took from the internal heap. |
-| `Next chapter (spine …) laid out ahead: … pages in … ms` | What one preparation did and how long the reader was busy with it. |
-| `Follow mode ran … min; battery …% -> …%` | Battery over one session. Only meaningful for sessions of an hour or more, and without charging. |
-| `Bluetooth released; … of 8192 bytes of the link task's stack were never used` | The stack's reserve. A small number here means the stack must grow. |
+| time table | The size of this book's table in memory. |
+| free memory at start | The heap before Bluetooth starts. |
+| Bluetooth | What starting the Bluetooth stack took from the internal heap, and the largest block left for page layout. |
+| link task stack | The stack's reserve. A small number means the stack must grow, a large one that it can shrink. If follow mode ended while the reader went on (not before sleep), the task may still have been closing; the line says so. |
+| next chapter laid out ahead | How often the reader prepared a chapter, and the longest time it was busy with it. |
+| battery | Battery over the session. Only meaningful for sessions of an hour or more, and without charging. |
+
+**The log.** The same figures go to the firmware's log on the USB serial port (115200 baud), on devices
+where that port is open: `Follow mode on: …`, `Bluetooth up: …`, `Next chapter (spine …) laid out ahead: …`,
+`Follow mode ran … min; battery …`, `Bluetooth released; … of 8192 bytes of the link task's stack were never
+used`.
 
 ## Tests
 
