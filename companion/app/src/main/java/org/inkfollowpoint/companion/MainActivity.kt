@@ -30,6 +30,9 @@ class MainActivity : Activity() {
     private lateinit var position: TextView
     private lateinit var speed: TextView
     private lateinit var playPause: Button
+    private lateinit var seekBack: Button
+    private lateinit var seekForward: Button
+    private lateinit var openStoryteller: Button
     private lateinit var readerDot: TextView
     private lateinit var readerState: TextView
     private lateinit var readerRows: View
@@ -61,6 +64,18 @@ class MainActivity : Activity() {
         speed = findViewById(R.id.speed)
         playPause = findViewById(R.id.play_pause)
         playPause.setOnClickListener { FollowService.togglePlayback() }
+        seekBack = findViewById(R.id.seek_back)
+        seekBack.setOnClickListener { FollowService.seekBy(-SEEK_STEP_MS) }
+        seekForward = findViewById(R.id.seek_forward)
+        seekForward.setOnClickListener { FollowService.seekBy(SEEK_STEP_MS) }
+        openStoryteller = findViewById(R.id.open_storyteller)
+        openStoryteller.setOnClickListener {
+            try {
+                storytellerLaunchIntent()?.let { startActivity(it) }
+            } catch (e: ActivityNotFoundException) {
+                // Removed in the meantime: the button goes with the next onResume.
+            }
+        }
         readerDot = findViewById(R.id.reader_dot)
         readerState = findViewById(R.id.reader_state)
         readerRows = findViewById(R.id.reader_rows)
@@ -90,6 +105,8 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         FollowService.addListener(refresh)
+        // Only where Storyteller is installed.
+        openStoryteller.visibility = if (storytellerLaunchIntent() != null) View.VISIBLE else View.GONE
         render()
     }
 
@@ -144,6 +161,9 @@ class MainActivity : Activity() {
         }
     }
 
+    private fun storytellerLaunchIntent(): Intent? =
+        packageManager.getLaunchIntentForPackage(StorytellerWatcher.STORYTELLER_PACKAGE)
+
     private fun missingPermissions() = permissions.filter {
         checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED
     }.toTypedArray()
@@ -189,6 +209,8 @@ class MainActivity : Activity() {
             speed.text = getString(R.string.speed_value, formatSpeed(s.speed))
             playPause.setText(if (s.playing) R.string.pause else R.string.play)
             playPause.isEnabled = s.canPlayPause
+            seekBack.isEnabled = s.canSeek
+            seekForward.isEnabled = s.canSeek
             if (s.durationMs > 0) {
                 progress.progress = (s.positionMs.coerceIn(0, s.durationMs) * 1000 / s.durationMs).toInt()
             }
@@ -247,5 +269,6 @@ class MainActivity : Activity() {
 
     companion object {
         private const val REQUEST_PERMISSIONS = 1
+        private const val SEEK_STEP_MS = 15_000L
     }
 }

@@ -121,14 +121,49 @@
                     <TextView android:id="@+id/speed" style="@style/Value" />
                 </LinearLayout>
 
-                <Button
-                    android:id="@+id/play_pause"
+                <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="52dp"
+                    android:layout_height="wrap_content"
                     android:layout_marginTop="14dp"
-                    android:text="@string/play"
-                    android:textSize="15sp" />
+                    android:orientation="horizontal">
+
+                    <Button
+                        android:id="@+id/seek_back"
+                        android:layout_width="0dp"
+                        android:layout_height="52dp"
+                        android:layout_weight="1"
+                        android:contentDescription="@string/seek_back_description"
+                        android:text="@string/seek_back"
+                        android:textSize="15sp" />
+
+                    <Button
+                        android:id="@+id/play_pause"
+                        android:layout_width="0dp"
+                        android:layout_height="52dp"
+                        android:layout_marginStart="8dp"
+                        android:layout_marginEnd="8dp"
+                        android:layout_weight="2"
+                        android:text="@string/play"
+                        android:textSize="15sp" />
+
+                    <Button
+                        android:id="@+id/seek_forward"
+                        android:layout_width="0dp"
+                        android:layout_height="52dp"
+                        android:layout_weight="1"
+                        android:contentDescription="@string/seek_forward_description"
+                        android:text="@string/seek_forward"
+                        android:textSize="15sp" />
+                </LinearLayout>
             </LinearLayout>
+
+            <Button
+                android:id="@+id/open_storyteller"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="10dp"
+                android:text="@string/open_storyteller"
+                android:textSize="14sp" />
         </LinearLayout>
 
         <!-- Reader: the Bluetooth side -->
@@ -203,9 +238,9 @@
                 android:layout_marginTop="4dp">
 
                 <RadioButton android:id="@+id/style_underline" style="@style/Choice" android:text="@string/style_underline" />
-                <RadioButton android:id="@+id/style_bar" style="@style/Choice" android:text="@string/style_bar" />
                 <RadioButton android:id="@+id/style_frame" style="@style/Choice" android:text="@string/style_frame" />
                 <RadioButton android:id="@+id/style_gray" style="@style/Choice" android:text="@string/style_gray" />
+                <RadioButton android:id="@+id/style_bar" style="@style/Choice" android:text="@string/style_bar" />
                 <RadioButton android:id="@+id/style_off" style="@style/Choice" android:text="@string/style_off" />
             </RadioGroup>
 

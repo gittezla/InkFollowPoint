@@ -5,7 +5,9 @@ import android.content.Context
 import android.os.Handler
 import android.os.Looper
 import androidx.core.content.ContextCompat
+import androidx.media3.common.C
 import androidx.media3.common.Player
+import androidx.media3.common.Timeline
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
 import com.google.common.util.concurrent.ListenableFuture
@@ -25,6 +27,7 @@ class StorytellerWatcher(private val context: Context, private val onChange: (se
         val playing: Boolean,
         val speed: Float,
         val canPlayPause: Boolean,
+        val canSeek: Boolean,
     )
 
     private val main = Handler(Looper.getMainLooper())
@@ -93,7 +96,7 @@ class StorytellerWatcher(private val context: Context, private val onChange: (se
     }
 
     fun snapshot(): Snapshot {
-        val c = controller ?: return Snapshot(false, null, null, 0, 0, false, 1f, false)
+        val c = controller ?: return Snapshot(false, null, null, 0, 0, false, 1f, false, false)
         return Snapshot(
             connected = true,
             title = c.mediaMetadata.albumTitle?.toString() ?: c.mediaMetadata.title?.toString(),
@@ -103,7 +106,33 @@ class StorytellerWatcher(private val context: Context, private val onChange: (se
             playing = c.isPlaying,
             speed = c.playbackParameters.speed,
             canPlayPause = c.isCommandAvailable(Player.COMMAND_PLAY_PAUSE),
+            canSeek = c.isCommandAvailable(Player.COMMAND_SEEK_IN_CURRENT_MEDIA_ITEM),
         )
+    }
+
+    /**
+     * Jumps back (negative) or forward in the audiobook, across the border of an audio file where the player
+     * allows it. The reader hears of it through the player's own seek event. Call on the main thread.
+     */
+    fun seekBy(deltaMs: Long) {
+        val c = controller ?: return
+        if (!c.isCommandAvailable(Player.COMMAND_SEEK_IN_CURRENT_MEDIA_ITEM)) return
+        val canCross = c.isCommandAvailable(Player.COMMAND_SEEK_TO_MEDIA_ITEM) &&
+            c.isCommandAvailable(Player.COMMAND_GET_TIMELINE)
+        val previousIndex = if (canCross) c.previousMediaItemIndex else C.INDEX_UNSET
+        val nextIndex = if (canCross) c.nextMediaItemIndex else C.INDEX_UNSET
+        val timeline = c.currentTimeline
+        val previousDuration = if (previousIndex != C.INDEX_UNSET && previousIndex < timeline.windowCount) {
+            timeline.getWindow(previousIndex, Timeline.Window()).durationMs  // unknown is a large negative number
+        } else {
+            0L
+        }
+        val plan = SeekPlan.plan(c.currentPosition, deltaMs, c.duration, previousDuration, nextIndex != C.INDEX_UNSET)
+        when (plan.itemOffset) {
+            -1 -> c.seekTo(previousIndex, plan.positionMs)
+            1 -> c.seekTo(nextIndex, plan.positionMs)
+            else -> c.seekTo(plan.positionMs)
+        }
     }
 
     /** Starts or pauses Storyteller's playback, like a headset button. Call on the main thread. */

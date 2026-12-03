@@ -39,7 +39,7 @@ inkfollowpoint-convert                           ▼
 | `inkfollowpoint-convert` | [convert/](convert/) | 0.2.1, works on Storyteller 2.14 readaloud EPUBs |
 | Time table format | [docs/timetable-format.md](docs/timetable-format.md) | version 2 |
 | Phone to reader protocol | [docs/protocol.md](docs/protocol.md) | version 1 |
-| Companion app for Android | [companion/](companion/) | 0.3.1; 0.2.0 tested with a reader |
+| Companion app for Android | [companion/](companion/) | 0.4.0; 0.3.1 tested with a reader |
 | Reader firmware (CrossPoint fork) | separate repository | page following and underlining tested on a device; mark styles: build, untested |
 
 ## inkfollowpoint-convert

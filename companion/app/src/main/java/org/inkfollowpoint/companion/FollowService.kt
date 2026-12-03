@@ -112,6 +112,7 @@ class FollowService : Service() {
             playing = snap.playing,
             speed = snap.speed,
             canPlayPause = snap.canPlayPause,
+            canSeek = snap.canSeek,
             bookId = snap.title?.let { Protocol.bookId(it) },
             lastSentAt = lastSentAt,
             sentCount = sentCount,
@@ -160,6 +161,7 @@ class FollowService : Service() {
         val playing: Boolean = false,
         val speed: Float = 1f,
         val canPlayPause: Boolean = false,
+        val canSeek: Boolean = false,
         val bookId: Long? = null,
         /** SystemClock.elapsedRealtime() of the last message, 0 before the first. */
         val lastSentAt: Long = 0,
@@ -182,6 +184,11 @@ class FollowService : Service() {
         /** Play or pause the audiobook in Storyteller; the change comes back through the player's own events. */
         fun togglePlayback() {
             instance?.let { service -> service.main.post { service.watcher.togglePlayback() } }
+        }
+
+        /** Jump back (negative) or forward in the audiobook. */
+        fun seekBy(deltaMs: Long) {
+            instance?.let { service -> service.main.post { service.watcher.seekBy(deltaMs) } }
         }
 
         /** The listener changed how the reader marks the text: tell the reader now, not at the next heartbeat. */

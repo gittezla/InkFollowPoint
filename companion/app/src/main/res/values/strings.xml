@@ -16,6 +16,11 @@
     <string name="player_paused">Paused</string>
     <string name="play">Play</string>
     <string name="pause">Pause</string>
+    <string name="seek_back" translatable="false">−15 s</string>
+    <string name="seek_forward" translatable="false">+15 s</string>
+    <string name="seek_back_description">Back 15 seconds</string>
+    <string name="seek_forward_description">Forward 15 seconds</string>
+    <string name="open_storyteller">Open Storyteller</string>
     <string name="label_book">Book</string>
     <string name="label_track">Audio file</string>
     <string name="label_position">Position</string>

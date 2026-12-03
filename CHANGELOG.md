@@ -33,6 +33,9 @@ All notable changes to this project. Dates are in YYYY-MM-DD.
   keep working.
 - Companion app 0.3.1: English only. The German translation is gone, and numbers no longer follow the
   phone's language.
+- Companion app 0.4.0: buttons to jump 15 seconds back and forward (across audio files where the player
+  allows it) next to play and pause, a button that opens Storyteller, and the mark styles in a new order
+  (line, frame, gray background, bar in the margin, none).
 - Firmware (separate repository): underlining tested on a device; the mark styles above.
 - Firmware (separate repository): first device test of page following passed; the spoken sentence is now
   underlined (not yet tested on a device). No change to the converter, the app or the formats.
