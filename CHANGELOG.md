@@ -74,8 +74,8 @@ All notable changes to this project. Dates are in YYYY-MM-DD.
     starts and when Bluetooth is up, the unused part of the Bluetooth task's stack, and the battery level
     at the start and the end of a session.
 - Firmware (separate repository): mark styles tested on a device. On the X4 Pro the gray background is now
-  the panel's own gray instead of a dot pattern, which showed letters of the previous page in white (the new
-  gray is not yet tested on a device).
+  the panel's own gray instead of a dot pattern, which showed letters of the previous page in white. First
+  device test of the new gray: letters of the previous page show through it too.
 - Firmware (separate repository): underlining tested on a device; the mark styles above.
 - Firmware (separate repository): first device test of page following passed; the spoken sentence is now
   underlined (not yet tested on a device). No change to the converter, the app or the formats.

@@ -321,7 +321,8 @@ slightly bolder.
 
 The panel gray is used when all of these hold: the device is an X4 Pro, the page is rendered with the
 combined gray waveform (text anti-aliasing on), light mode, no images on the page. In every other case the
-dot pattern is used. The panel gray is built and reviewed, but has not been confirmed on a device yet.
+dot pattern is used. A first test on a device was not convincing: letters of the previous page
+show through the panel gray as well. Why, and whether they can be driven away, is not examined yet.
 
 > **Media to add [P9], photo `media/mark-gray-closeup.jpg`:** a macro shot of the gray mark, close enough
 > to tell dots from real gray. Once the new build is tested: one picture of each, side by side.

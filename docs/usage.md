@@ -145,7 +145,9 @@ Some things are the same for every style:
 **About the gray background.** On the X4 Pro, with CrossPoint's text anti-aliasing switched on and in light
 mode, the gray is the screen's own gray. In every other case (dark mode, anti-aliasing off) it is a fine
 pattern of black dots. In the dot pattern, letters of the previous page can sometimes show through as white
-shapes. If that bothers you, set the reader's "Refresh Frequency" to 1 page, or choose another style.
+shapes, and in a first test they showed through the screen's own gray as well. If that bothers you, set the
+reader's "Refresh Frequency" to 1 page, or choose another style: the line, the frame and the bar do not
+have the problem.
 
 ## While you listen
 

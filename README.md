@@ -405,7 +405,8 @@ card. When the voice gets there, the page is ready.
 at most once a second, without the black flash of a full refresh. The line, the frame and the bar are drawn
 over the text. The gray background is a fine pattern of black dots under the text; on the X4 Pro with text
 anti-aliasing on, it is instead the screen's own gray, which the panel can show in the same pass as the
-smoothed edges of letters (built, not yet confirmed on a device).
+smoothed edges of letters (in a first test on a device, letters of the previous page showed through this gray too; the gray
+background is the weakest style for now).
 
 More about each step: [docs/architecture.md](docs/architecture.md) for the reasons behind the design,
 [docs/firmware.md](docs/firmware.md) for follow mode, [docs/converter.md](docs/converter.md) and
@@ -524,7 +525,7 @@ the details, the limits of a fake phone and what could be added (a shared key, p
 | Time table format | [docs/timetable-format.md](docs/timetable-format.md) | 2 | Stable for now; readers refuse other versions. |
 | Phone to reader protocol | [docs/protocol.md](docs/protocol.md) | 1 | Stable for now. |
 | Companion app for Android | [companion/](companion/) | 0.5.0 | 0.3.1 tested with a reader. Built and unit-tested, not yet tried on a phone: the buttons of 0.4.0 (15 seconds back and forward, Open Storyteller) and everything new in 0.5.0 (timing slider, notification buttons, Quick Settings tile, sleep timer). |
-| Reader firmware (CrossPoint fork) | separate repository | based on CrossPoint 2.1.0-rc | Page following and the mark styles tested on a device (X4 Pro). Built, with host tests where they apply, and not yet tested on a device: the gray background as real gray, the next chapter laid out ahead, leaving a phone that plays another book, the settings without the online update. |
+| Reader firmware (CrossPoint fork) | separate repository | based on CrossPoint 2.1.0-rc | Page following and the mark styles tested on a device (X4 Pro). In the gray background, letters of the previous page show through, as a dot pattern and, in a first test, as the panel's own gray too. Built, with host tests where they apply, and not yet tested on a device: the next chapter laid out ahead, leaving a phone that plays another book, the settings without the online update. |
 
 Known limits:
 

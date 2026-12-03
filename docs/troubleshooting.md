@@ -130,8 +130,9 @@ sentence that is read unevenly the estimate can be off by a second or two.
 
 Letters of the previous page show through the dot pattern as white shapes. Set "Refresh Frequency" on the
 reader to 1 page, or choose another mark style. On the X4 Pro with "Text Anti-Aliasing" switched on, newer
-firmware builds draw the gray as the screen's own gray instead of dots, which should not show the effect;
-this has not been confirmed on a device yet.
+firmware builds draw the gray as the screen's own gray instead of dots. A first test on a device was not
+convincing: letters of the previous page show through this gray too. For now the gray background is the weakest of the styles; the
+line, the frame and the bar do not have the problem.
 
 > **Media to add [P10], photo `media/gray-ghosting.jpg`:** a close-up of the white letter shapes in the dot
 > pattern, so readers recognise the effect. Optional.
