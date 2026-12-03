@@ -15,6 +15,19 @@ android {
         versionName = "0.2.0"
     }
 
+    // CI keeps one debug key between runs so that builds update in place; see .github/workflows/companion.yml.
+    // Without the variable the usual local debug key is used. The values are Android's public debug defaults.
+    signingConfigs {
+        getByName("debug") {
+            System.getenv("IFP_DEBUG_KEYSTORE")?.let { path ->
+                storeFile = file(path)
+                storePassword = "android"
+                keyAlias = "androiddebugkey"
+                keyPassword = "android"
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
