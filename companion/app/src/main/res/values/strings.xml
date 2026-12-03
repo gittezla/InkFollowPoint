@@ -21,6 +21,13 @@
     <string name="seek_back_description">Back 15 seconds</string>
     <string name="seek_forward_description">Forward 15 seconds</string>
     <string name="open_storyteller">Open Storyteller</string>
+    <string name="sleep_off">Sleep timer</string>
+    <string name="sleep_minutes_left">Sleep timer: %1$d min left</string>
+    <string name="sleep_file_end">Sleep timer: end of this audio file</string>
+    <string name="sleep_title">Pause the audiobook</string>
+    <string name="sleep_choice_off">Do not pause</string>
+    <string name="sleep_choice_minutes">In %1$d minutes</string>
+    <string name="sleep_choice_file_end">At the end of this audio file</string>
     <string name="label_book">Book</string>
     <string name="label_track">Audio file</string>
     <string name="label_position">Position</string>
@@ -56,6 +63,14 @@
     <string name="length_sentence">Whole sentence</string>
     <string name="length_short">About six words</string>
     <string name="mark_hint">Changes show on the reader at once. The short mark is an estimate: inside a long sentence it can be a few words off.</string>
+    <string name="label_timing">Timing</string>
+    <string name="timing_none">As the player reports</string>
+    <string name="timing_earlier">%1$s s earlier</string>
+    <string name="timing_later">%1$s s later</string>
+    <string name="timing_end_earlier">Earlier</string>
+    <string name="timing_end_later">Later</string>
+    <string name="timing_description">Mark earlier or later</string>
+    <string name="timing_hint">If the mark lags behind the voice, move it earlier. If it runs ahead, move it later. Page turns move with it.</string>
     <string name="source_link">Source code on GitHub</string>
 
     <string name="card_steps">How it works</string>
@@ -68,4 +83,11 @@
     <string name="footer">Version %1$s. No internet access, nothing is collected.</string>
     <string name="channel_name">Following</string>
     <string name="notification_text">Sending the audiobook position to the reader</string>
+    <string name="notification_sleep_minutes">Pauses the audiobook in %1$d min</string>
+    <string name="notification_sleep_file">Pauses at the end of this audio file</string>
+    <string name="action_stop">Stop following</string>
+    <string name="tile_label">Follow audiobook</string>
+    <string name="tile_on">On</string>
+    <string name="tile_off">Off</string>
+    <string name="tile_connected">Reader connected</string>
 </resources>

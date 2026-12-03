@@ -142,6 +142,12 @@ class StorytellerWatcher(private val context: Context, private val onChange: (se
         if (c.isPlaying) c.pause() else c.play()
     }
 
+    /** Pauses Storyteller's playback; nothing happens when it is not playing. Call on the main thread. */
+    fun pause() {
+        val c = controller ?: return
+        if (c.isCommandAvailable(Player.COMMAND_PLAY_PAUSE) && c.isPlaying) c.pause()
+    }
+
     companion object {
         const val STORYTELLER_PACKAGE = "dev.smoores.Storyteller"
         const val STORYTELLER_SERVICE = "expo.modules.readium.PlaybackService"

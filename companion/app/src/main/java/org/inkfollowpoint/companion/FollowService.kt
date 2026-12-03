@@ -8,6 +8,7 @@ import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
+import android.graphics.drawable.Icon
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
@@ -15,19 +16,26 @@ import android.os.SystemClock
 
 /**
  * Foreground service: watches Storyteller and sends the playback state to the reader on every change
- * and every few seconds while playing. Runs only while the user has switched following on.
+ * and every few seconds while playing. Runs only while the user has switched following on. Its notification
+ * carries the buttons for use without the app, and it keeps the sleep timer.
  */
 class FollowService : Service() {
 
     private val main = Handler(Looper.getMainLooper())
     private lateinit var watcher: StorytellerWatcher
     private lateinit var broadcaster: BleBroadcaster
+    private val sleep = SleepTimer()
     private var seq = 0
     private var lastSentAt = 0L
     private var lastSent: Protocol.State? = null
     private var seekPending = false
+    private var listenerJumped = false
     private var resendPending = false
     private var sentCount = 0
+    private var shown: Shown? = null
+
+    /** What the notification shows; it is posted again only when this changes. */
+    private data class Shown(val hasBook: Boolean, val playing: Boolean, val text: String)
 
     private val ticker = object : Runnable {
         override fun run() {
@@ -43,7 +51,10 @@ class FollowService : Service() {
         running = true
         instance = this
         watcher = StorytellerWatcher(this) { seeked ->
-            if (seeked) seekPending = true
+            if (seeked) {
+                seekPending = true
+                listenerJumped = true
+            }
             main.post { send(force = true) }
         }
         broadcaster = BleBroadcaster(
@@ -51,7 +62,12 @@ class FollowService : Service() {
             onChange = { main.post { publishStatus() } },
             onSubscribed = { main.post { send(force = true) } },
         )
-        startForeground(NOTIFICATION_ID, notification(), ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE)
+        getSystemService(NotificationManager::class.java).createNotificationChannel(
+            NotificationChannel(CHANNEL, getString(R.string.channel_name), NotificationManager.IMPORTANCE_LOW),
+        )
+        val first = Shown(hasBook = false, playing = false, text = getString(R.string.notification_text))
+        shown = first
+        startForeground(NOTIFICATION_ID, notification(first), ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE)
         if (!broadcaster.start()) status = status.copy(bluetoothProblem = true)
         watcher.start()
         main.postDelayed(ticker, TICK_MS)
@@ -59,7 +75,15 @@ class FollowService : Service() {
     }
 
     // Not sticky: Android may refuse to restart a foreground service from the background.
-    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int = START_NOT_STICKY
+    // The actions come from the buttons of this service's own notification.
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        when (intent?.action) {
+            ACTION_PLAY_PAUSE -> watcher.togglePlayback()
+            ACTION_BACK -> watcher.seekBy(-SEEK_STEP_MS)
+            ACTION_STOP -> stopSelf()
+        }
+        return START_NOT_STICKY
+    }
 
     override fun onDestroy() {
         main.removeCallbacksAndMessages(null)
@@ -75,13 +99,20 @@ class FollowService : Service() {
     private fun send(force: Boolean) {
         val snap = watcher.snapshot()
         val now = SystemClock.elapsedRealtime()
+        if (listenerJumped) {
+            listenerJumped = false
+            sleep.listenerJumped(snap.mediaId)
+        }
+        // The pause comes back through the player's own events and is sent to the reader like any other.
+        if (sleep.due(now, snap.mediaId) && snap.playing) watcher.pause()
         if (snap.connected && snap.title != null && snap.mediaId != null) {
             val state = Protocol.State(
                 playing = snap.playing,
                 seeked = seekPending,
                 bookId = Protocol.bookId(snap.title),
                 trackKey = Protocol.trackKey(snap.mediaId),
-                positionMs = snap.positionMs,
+                // The listener's timing choice: the reader marks what belongs to the position it is told.
+                positionMs = Timing.shifted(snap.positionMs, MarkSettings.timingMs(this)),
                 speed = snap.speed,
                 seq = seq,
                 markStyle = MarkSettings.style(this),
@@ -116,8 +147,11 @@ class FollowService : Service() {
             bookId = snap.title?.let { Protocol.bookId(it) },
             lastSentAt = lastSentAt,
             sentCount = sentCount,
+            sleepRemainingMs = sleep.remainingMs(now),
+            sleepAtFileEnd = sleep.atFileEnd,
         )
         publishStatus()
+        showNotification(snap, now)
     }
 
     private fun transmit(state: Protocol.State, now: Long) {
@@ -135,21 +169,48 @@ class FollowService : Service() {
         notifyListeners()
     }
 
-    private fun notification(): Notification {
-        val manager = getSystemService(NotificationManager::class.java)
-        manager.createNotificationChannel(
-            NotificationChannel(CHANNEL, getString(R.string.channel_name), NotificationManager.IMPORTANCE_LOW),
+    private fun showNotification(snap: StorytellerWatcher.Snapshot, now: Long) {
+        val remaining = sleep.remainingMs(now)
+        val next = Shown(
+            hasBook = snap.connected && snap.title != null && snap.mediaId != null && snap.canPlayPause,
+            playing = snap.playing,
+            text = when {
+                sleep.atFileEnd -> getString(R.string.notification_sleep_file)
+                remaining >= 0 -> getString(R.string.notification_sleep_minutes, SleepTimer.minutesLeft(remaining))
+                else -> getString(R.string.notification_text)
+            },
         )
+        if (next == shown) return
+        shown = next
+        getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID, notification(next))
+    }
+
+    // Android shows at most three buttons: back, play or pause, and the one that ends following. Forward is in
+    // the app and in Storyteller's own notification.
+    private fun notification(state: Shown): Notification {
         val open = PendingIntent.getActivity(
             this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE,
         )
-        return Notification.Builder(this, CHANNEL)
+        val builder = Notification.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(getString(R.string.app_name))
-            .setContentText(getString(R.string.notification_text))
+            .setContentText(state.text)
             .setContentIntent(open)
+            .setOnlyAlertOnce(true)
             .setOngoing(true)
-            .build()
+        if (state.hasBook) {
+            builder.addAction(action(R.string.seek_back, ACTION_BACK, 1))
+            builder.addAction(action(if (state.playing) R.string.pause else R.string.play, ACTION_PLAY_PAUSE, 2))
+        }
+        builder.addAction(action(R.string.action_stop, ACTION_STOP, 3))
+        return builder.build()
+    }
+
+    private fun action(label: Int, action: String, requestCode: Int): Notification.Action {
+        val intent = PendingIntent.getService(
+            this, requestCode, Intent(this, FollowService::class.java).setAction(action), PendingIntent.FLAG_IMMUTABLE,
+        )
+        return Notification.Action.Builder(null as Icon?, getString(label), intent).build()
     }
 
     data class Status(
@@ -169,6 +230,10 @@ class FollowService : Service() {
         val advertising: Boolean = false,
         val readers: Int = 0,
         val bluetoothProblem: Boolean = false,
+        /** Until the sleep timer pauses the audiobook; -1 when it does not go by time. */
+        val sleepRemainingMs: Long = -1,
+        /** The sleep timer waits for the end of the audio file that is playing. */
+        val sleepAtFileEnd: Boolean = false,
     )
 
     companion object {
@@ -176,6 +241,10 @@ class FollowService : Service() {
         private const val NOTIFICATION_ID = 1
         private const val TICK_MS = 1000L
         private const val SEND_EVERY_MS = 5000L
+        const val SEEK_STEP_MS = 15_000L
+        private const val ACTION_PLAY_PAUSE = "org.inkfollowpoint.companion.PLAY_PAUSE"
+        private const val ACTION_BACK = "org.inkfollowpoint.companion.BACK"
+        private const val ACTION_STOP = "org.inkfollowpoint.companion.STOP"
 
         @Volatile var running = false
             private set
@@ -195,6 +264,32 @@ class FollowService : Service() {
         fun markSettingsChanged() {
             instance?.let { service -> service.main.post { service.send(force = false) } }
         }
+
+        /** The listener moved the mark earlier or later: the position sent changes, so send it now. */
+        fun timingChanged() {
+            instance?.let { service -> service.main.post { service.send(force = true) } }
+        }
+
+        /** Pause the audiobook in this many minutes; 0 switches the sleep timer off. */
+        fun setSleepMinutes(minutes: Int) {
+            instance?.let { service ->
+                service.main.post {
+                    service.sleep.stopAfter(SystemClock.elapsedRealtime(), minutes)
+                    service.send(force = false)
+                }
+            }
+        }
+
+        /** Pause the audiobook when the audio file that is playing ends. */
+        fun setSleepAtFileEnd() {
+            instance?.let { service ->
+                service.main.post {
+                    service.sleep.stopAtFileEnd(service.watcher.snapshot().mediaId)
+                    service.send(force = false)
+                }
+            }
+        }
+
         @Volatile var status = Status()
             private set
         private val listeners = mutableSetOf<() -> Unit>()

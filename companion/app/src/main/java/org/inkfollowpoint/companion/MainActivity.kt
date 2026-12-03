@@ -1,10 +1,9 @@
 package org.inkfollowpoint.companion
 
-import android.Manifest
 import android.app.Activity
+import android.app.AlertDialog
 import android.content.ActivityNotFoundException
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.content.res.ColorStateList
 import android.net.Uri
 import android.os.Bundle
@@ -13,8 +12,10 @@ import android.view.View
 import android.widget.Button
 import android.widget.ProgressBar
 import android.widget.RadioGroup
+import android.widget.SeekBar
 import android.widget.TextView
 import java.util.Locale
+import kotlin.math.abs
 
 /** One screen: the switch, what the audiobook is doing, whether a reader listens, and the steps to get there. */
 class MainActivity : Activity() {
@@ -32,6 +33,7 @@ class MainActivity : Activity() {
     private lateinit var playPause: Button
     private lateinit var seekBack: Button
     private lateinit var seekForward: Button
+    private lateinit var sleepTimer: Button
     private lateinit var openStoryteller: Button
     private lateinit var readerDot: TextView
     private lateinit var readerState: TextView
@@ -42,12 +44,6 @@ class MainActivity : Activity() {
     private lateinit var steps: List<TextView>
 
     private val refresh: () -> Unit = { runOnUiThread { render() } }
-
-    private val permissions = arrayOf(
-        Manifest.permission.BLUETOOTH_ADVERTISE,
-        Manifest.permission.BLUETOOTH_CONNECT,
-        Manifest.permission.POST_NOTIFICATIONS,
-    )
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -65,9 +61,11 @@ class MainActivity : Activity() {
         playPause = findViewById(R.id.play_pause)
         playPause.setOnClickListener { FollowService.togglePlayback() }
         seekBack = findViewById(R.id.seek_back)
-        seekBack.setOnClickListener { FollowService.seekBy(-SEEK_STEP_MS) }
+        seekBack.setOnClickListener { FollowService.seekBy(-FollowService.SEEK_STEP_MS) }
         seekForward = findViewById(R.id.seek_forward)
-        seekForward.setOnClickListener { FollowService.seekBy(SEEK_STEP_MS) }
+        seekForward.setOnClickListener { FollowService.seekBy(FollowService.SEEK_STEP_MS) }
+        sleepTimer = findViewById(R.id.sleep_timer)
+        sleepTimer.setOnClickListener { chooseSleepTimer() }
         openStoryteller = findViewById(R.id.open_storyteller)
         openStoryteller.setOnClickListener {
             try {
@@ -88,15 +86,16 @@ class MainActivity : Activity() {
         findViewById<TextView>(R.id.footer).text = getString(R.string.footer, version)
 
         setUpMarkChoices()
+        setUpTiming()
         setUpSourceLink()
 
         toggle.setOnClickListener {
             if (FollowService.running) {
                 FollowService.stop(this)
-            } else if (missingPermissions().isEmpty()) {
+            } else if (Permissions.missing(this).isEmpty()) {
                 FollowService.start(this)
             } else {
-                requestPermissions(missingPermissions(), REQUEST_PERMISSIONS)
+                requestPermissions(Permissions.missing(this), REQUEST_PERMISSIONS)
             }
             render()
         }
@@ -117,9 +116,7 @@ class MainActivity : Activity() {
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        // Notifications are optional; Bluetooth is not.
-        val bluetoothOk = missingPermissions().none { it != Manifest.permission.POST_NOTIFICATIONS }
-        if (requestCode == REQUEST_PERMISSIONS && bluetoothOk) FollowService.start(this)
+        if (requestCode == REQUEST_PERMISSIONS && Permissions.bluetoothGranted(this)) FollowService.start(this)
         render()
     }
 
@@ -147,6 +144,64 @@ class MainActivity : Activity() {
         }
     }
 
+    private fun setUpTiming() {
+        val bar = findViewById<SeekBar>(R.id.timing)
+        val value = findViewById<TextView>(R.id.timing_value)
+        val saved = MarkSettings.timingMs(this)
+        bar.max = Timing.STEPS
+        bar.progress = Timing.toSlider(saved)
+        value.text = timingText(saved)
+        bar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            private var dragging = false
+
+            override fun onProgressChanged(seekBar: SeekBar, progress: Int, fromUser: Boolean) {
+                value.text = timingText(Timing.fromSlider(progress))
+                // While a finger drags, the reader is told once, at the end.
+                if (fromUser && !dragging) apply(progress)
+            }
+
+            override fun onStartTrackingTouch(seekBar: SeekBar) {
+                dragging = true
+            }
+
+            override fun onStopTrackingTouch(seekBar: SeekBar) {
+                dragging = false
+                apply(seekBar.progress)
+            }
+
+            private fun apply(progress: Int) {
+                MarkSettings.setTimingMs(this@MainActivity, Timing.fromSlider(progress))
+                FollowService.timingChanged()
+            }
+        })
+    }
+
+    private fun timingText(laterMs: Int): String {
+        val seconds = String.format(Locale.ROOT, "%.1f", abs(laterMs) / 1000f)
+        return when {
+            laterMs < 0 -> getString(R.string.timing_earlier, seconds)
+            laterMs > 0 -> getString(R.string.timing_later, seconds)
+            else -> getString(R.string.timing_none)
+        }
+    }
+
+    private fun chooseSleepTimer() {
+        val minutes = intArrayOf(15, 30, 45, 60)
+        val labels = arrayOf(getString(R.string.sleep_choice_off)) +
+            minutes.map { getString(R.string.sleep_choice_minutes, it) } +
+            getString(R.string.sleep_choice_file_end)
+        AlertDialog.Builder(this)
+            .setTitle(R.string.sleep_title)
+            .setItems(labels) { _, which ->
+                when (which) {
+                    0 -> FollowService.setSleepMinutes(0)
+                    labels.lastIndex -> FollowService.setSleepAtFileEnd()
+                    else -> FollowService.setSleepMinutes(minutes[which - 1])
+                }
+            }
+            .show()
+    }
+
     private fun setUpSourceLink() {
         val url = getString(R.string.project_url)
         if (url.isEmpty()) return  // built without the address: no link
@@ -163,10 +218,6 @@ class MainActivity : Activity() {
 
     private fun storytellerLaunchIntent(): Intent? =
         packageManager.getLaunchIntentForPackage(StorytellerWatcher.STORYTELLER_PACKAGE)
-
-    private fun missingPermissions() = permissions.filter {
-        checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED
-    }.toTypedArray()
 
     private fun render() {
         val running = FollowService.running
@@ -211,6 +262,13 @@ class MainActivity : Activity() {
             playPause.isEnabled = s.canPlayPause
             seekBack.isEnabled = s.canSeek
             seekForward.isEnabled = s.canSeek
+            sleepTimer.isEnabled = s.canPlayPause
+            sleepTimer.text = when {
+                s.sleepAtFileEnd -> getString(R.string.sleep_file_end)
+                s.sleepRemainingMs >= 0 ->
+                    getString(R.string.sleep_minutes_left, SleepTimer.minutesLeft(s.sleepRemainingMs))
+                else -> getString(R.string.sleep_off)
+            }
             if (s.durationMs > 0) {
                 progress.progress = (s.positionMs.coerceIn(0, s.durationMs) * 1000 / s.durationMs).toInt()
             }
@@ -269,6 +327,5 @@ class MainActivity : Activity() {
 
     companion object {
         private const val REQUEST_PERMISSIONS = 1
-        private const val SEEK_STEP_MS = 15_000L
     }
 }

@@ -16,6 +16,7 @@ object MarkSettings {
     private const val FILE = "mark"
     private const val KEY_STYLE = "style"
     private const val KEY_SHORT = "short"
+    private const val KEY_TIMING = "timing_ms"
 
     fun style(context: Context): Int =
         prefs(context).getInt(KEY_STYLE, STYLE_UNDERLINE).coerceIn(STYLE_UNDERLINE, STYLE_OFF)
@@ -25,6 +26,12 @@ object MarkSettings {
     fun setStyle(context: Context, style: Int) = prefs(context).edit().putInt(KEY_STYLE, style).apply()
 
     fun setShortMark(context: Context, short: Boolean) = prefs(context).edit().putBoolean(KEY_SHORT, short).apply()
+
+    /** Above 0: the mark comes later than the player says; below 0: earlier (see Timing). */
+    fun timingMs(context: Context): Int = Timing.clamp(prefs(context).getInt(KEY_TIMING, 0))
+
+    fun setTimingMs(context: Context, laterMs: Int) =
+        prefs(context).edit().putInt(KEY_TIMING, Timing.clamp(laterMs)).apply()
 
     private fun prefs(context: Context) = context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
 }

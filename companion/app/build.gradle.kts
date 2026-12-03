@@ -11,8 +11,8 @@ android {
         applicationId = "org.inkfollowpoint.companion"
         minSdk = 31
         targetSdk = 35
-        versionCode = 6
-        versionName = "0.4.0"
+        versionCode = 7
+        versionName = "0.5.0"
         // Where the source lives. Set by the build (CI passes its own repository), so the address is in the app but
         // not in the source; empty hides the link.
         resValue("string", "project_url", System.getenv("IFP_PROJECT_URL") ?: "")
