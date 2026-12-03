@@ -1,13 +1,45 @@
 # InkFollowPoint
 
-Read along with an audiobook on an e-ink reader. Your phone plays the audiobook in the
-[Storyteller](https://storyteller-platform.gitlab.io/storyteller/) app, and an e-reader running a
-[CrossPoint](https://github.com/crosspoint-reader/crosspoint-reader) based firmware follows along: it turns
-to the right page and underlines the sentence that is being spoken. The reader has no audio of its own.
+Listen to an audiobook and read along on an e-ink reader. Your phone plays the audiobook in the
+[Storyteller](https://storyteller-platform.gitlab.io/storyteller/) app. The e-reader, running a firmware
+based on [CrossPoint](https://github.com/crosspoint-reader/crosspoint-reader), follows the voice: it turns to
+the right page by itself and marks the sentence that is being spoken. The reader plays no sound of its own.
 
-> **Status: early work in progress.** The converter, the companion app, page following and underlining the
-> spoken sentence have had a first successful test on an Xteink X4 Pro. Nothing here is ready for everyday
-> use.
+> **Media to add [V1], video `docs/media/demo-follow.gif`:** the reader next to the phone, the audiobook
+> audible, the mark moving from sentence to sentence and one page turning by itself. 20 to 30 seconds. This is
+> the first thing a visitor sees. Details for every picture and video are in
+> [docs/media/README.md](docs/media/README.md).
+
+> **Status: early work in progress.** Everything described here has run on one device, an Xteink X4 Pro, and
+> has had first successful tests there. There are no releases yet, and nothing is ready for everyday use.
+> What exactly has been tested is listed under [State of the project](#state-of-the-project).
+
+## What it does
+
+- **The reader turns the pages.** When the voice reaches the end of a page, the next page appears, also across
+  chapters.
+- **The spoken text is marked.** You choose how in the app: a line under the text, a frame, a gray
+  background, a bar in the margin, or no mark at all. The mark covers the whole sentence or about six words
+  around the voice.
+- **Jumps are followed.** Skip 15 seconds, pick another chapter, change the speed, pause: the reader goes
+  where the audiobook is.
+- **Nothing leaves your devices.** The app has no internet permission. Over Bluetooth it sends a number for
+  the book and the playback position, never titles or text.
+- **Your reader stays your reader.** The firmware adds one menu entry, "Follow Audiobook", and changes nothing
+  else. Going back to plain CrossPoint is one firmware update from the SD card.
+
+> **Media to add [P1], photo `docs/media/mark-styles.jpg`:** the four mark styles side by side (line, frame,
+> gray background, bar in the margin), each as a close-up of the same paragraph.
+
+## What you need
+
+| | |
+| --- | --- |
+| An e-reader | Xteink X4 Pro. Other devices that run CrossPoint are not built or tested yet. |
+| A phone | Android 12 or newer with Bluetooth LE. There is no app for iOS. |
+| The audiobook with its ebook | Aligned by a [Storyteller](https://storyteller-platform.gitlab.io/storyteller/) server, which you run yourself. Storyteller makes a *readaloud* EPUB: text, audio, and the time of every sentence. |
+| The Storyteller app | On the phone, to play the book. |
+| A computer | Once per book, to run the converter (Python 3.10 or newer, or Docker). |
 
 ## How it works
 
@@ -23,118 +55,114 @@ inkfollowpoint-convert                           ▼
                                                                               InkFollowPoint firmware
 ```
 
-1. [Storyteller](https://storyteller-platform.gitlab.io/storyteller/) aligns an ebook with its audiobook and
-   produces a *readaloud* EPUB in which every sentence has an id and a start and end time.
-2. `inkfollowpoint-convert` strips the audio and writes a compact time table into the book, so the reader can
-   look up "which sentence is spoken at minute 12:34 of audio file 3" with very little memory.
-3. The companion app reads the playback position of the Storyteller app on Android and sends it
-   to the reader over Bluetooth LE ([protocol](docs/protocol.md)).
-4. The firmware (a fork of CrossPoint) finds the sentence in the time table, turns to its page and
-   underlines the sentence.
+1. **Storyteller** aligns an ebook with its audiobook. The result is a readaloud EPUB in which every sentence
+   has an id and a start and end time.
+2. **`inkfollowpoint-convert`** makes a small edition of that book for the reader: the audio is removed, and
+   a compact time table is added. A 2 h 50 min book shrinks from 82 MB to 346 KB.
+3. **The companion app** on the phone watches the Storyteller app and sends "this book, this audio file, this
+   second, this speed" to the reader over Bluetooth LE, on every change and every five seconds.
+4. **The reader** looks the position up in the time table, shows the page that holds the sentence and marks
+   it. Between two messages it keeps time with its own clock.
 
-## Components
+The design in detail, and why it is built this way: [docs/architecture.md](docs/architecture.md).
 
-| Component | Folder | State |
-| --- | --- | --- |
-| `inkfollowpoint-convert` | [convert/](convert/) | 0.2.1, works on Storyteller 2.14 readaloud EPUBs |
-| Time table format | [docs/timetable-format.md](docs/timetable-format.md) | version 2 |
-| Phone to reader protocol | [docs/protocol.md](docs/protocol.md) | version 1 |
-| Companion app for Android | [companion/](companion/) | 0.4.0; 0.3.1 tested with a reader |
-| Reader firmware (CrossPoint fork) | separate repository | page following and the mark styles tested on a device (X4 Pro); the gray background as real gray: build, untested |
+## Quick start
 
-## inkfollowpoint-convert
+The full walk-through with every step is [docs/setup.md](docs/setup.md). In short:
 
-Needs Python 3.10 or newer and nothing else, or Docker.
+1. Install the InkFollowPoint firmware on the reader from the SD card (and keep the plain CrossPoint firmware
+   file on the card, as the way back).
+2. Convert the book and copy the result to the reader:
 
-```sh
-# one book, result next to it as "<title> (follow).epub"
-python -m inkfollowpoint_convert "My Book (readaloud).epub"        # run inside convert/
+   ```sh
+   cd convert
+   python -m inkfollowpoint_convert "My Book (readaloud).epub"
+   # writes "My Book (follow).epub" next to it
+   ```
 
-# every "* (readaloud).epub" below a folder, results into another folder, skip books that are up to date
-python -m inkfollowpoint_convert /path/to/library -d /path/to/reader-books --skip-existing
+3. Install the companion app on the phone, open it and tap "Start following".
+4. Play the audiobook in Storyteller.
+5. On the reader, open the converted book and choose "Follow Audiobook" in the reader menu.
 
-# show the time table, and look up a position the way the reader will
-python -m inkfollowpoint_convert info "My Book (follow).epub"
-python -m inkfollowpoint_convert lookup "My Book (follow).epub" --track 00003-00001.mp3 --time 754.2
+> **Media to add [V2], video `docs/media/demo-start.gif`:** steps 3 to 5 in one take, from "Start following"
+> in the app to the first marked sentence on the reader. About 40 seconds.
+
+> **Media to add [S2], screenshot `docs/media/app-following.png`:** the app while it follows: status
+> "Active", an audiobook playing, "1 reader connected", all three steps ticked.
+
+## State of the project
+
+| Component | Where | Version | State |
+| --- | --- | --- | --- |
+| Converter `inkfollowpoint-convert` | [convert/](convert/) | 0.2.1 | Works on readaloud EPUBs from Storyteller 2.14. |
+| Time table format | [docs/timetable-format.md](docs/timetable-format.md) | 2 | Stable for now; readers refuse other versions. |
+| Phone to reader protocol | [docs/protocol.md](docs/protocol.md) | 1 | Stable for now. |
+| Companion app for Android | [companion/](companion/) | 0.4.0 | 0.3.1 tested with a reader. The buttons added in 0.4.0 (15 seconds back and forward, Open Storyteller) are built and unit-tested, not yet tried with a reader. |
+| Reader firmware (CrossPoint fork) | separate repository | based on CrossPoint 2.1.0-rc | Page following and the mark styles tested on a device (X4 Pro). The gray background as real gray: built, untested. |
+
+Known limits:
+
+- One device model, one tester. Expect rough edges.
+- The mark follows sentences. Storyteller's alignment decides how exact that is; where the alignment is off,
+  the mark is off.
+- Pages with pictures are turned but get no mark.
+- Follow mode and CrossPoint's Bluetooth page turner cannot run at the same time.
+- No releases yet: the app comes out of CI as a debug build, the firmware as a build of the fork.
+
+## Documentation
+
+For using it:
+
+| Document | What is in it |
+| --- | --- |
+| [docs/setup.md](docs/setup.md) | From nothing to the first followed page: firmware, converter, app, and the way back to plain CrossPoint. |
+| [docs/usage.md](docs/usage.md) | Everyday use: the app screen, the mark styles, pausing, jumping, sleep, what the notes on the reader mean. |
+| [docs/troubleshooting.md](docs/troubleshooting.md) | When it does not follow: symptoms, causes, fixes. |
+
+For understanding and changing it:
+
+| Document | What is in it |
+| --- | --- |
+| [docs/architecture.md](docs/architecture.md) | The parts, the data that flows between them, and the reasons for the design. |
+| [docs/converter.md](docs/converter.md) | How the converter reads a readaloud EPUB and builds the reader edition. |
+| [docs/timetable-format.md](docs/timetable-format.md) | The binary time table inside the book, byte by byte. |
+| [docs/protocol.md](docs/protocol.md) | The 16 bytes the phone sends, and how the reader uses them. |
+| [docs/companion-app.md](docs/companion-app.md) | How the Android app reads Storyteller and talks Bluetooth LE. |
+| [docs/firmware.md](docs/firmware.md) | Follow mode inside the CrossPoint fork: radio, timing, page finding, drawing the mark. |
+| [docs/development.md](docs/development.md) | Building and testing every part, CI, the privacy check. |
+| [docs/media/README.md](docs/media/README.md) | The list of pictures and videos this documentation still needs. |
+| [CHANGELOG.md](CHANGELOG.md) | What changed. |
+
+## Repository layout
+
+```
+convert/      inkfollowpoint-convert: Python package, tests, Dockerfile
+companion/    companion app for Android (Kotlin, Gradle)
+docs/         documentation, formats, media
+examples/     Docker Compose example for the converter
+scripts/      privacy check for commits and pushes
+.githooks/    git hooks that run the privacy check
 ```
 
-With Docker:
+The firmware is a fork of CrossPoint and lives in its own repository, because it carries CrossPoint's
+history and licenses. [docs/firmware.md](docs/firmware.md) describes what the fork adds.
 
-```sh
-docker build -t inkfollowpoint-convert convert/
-docker run --rm --network none --user "$(id -u):$(id -g)" \
-  -v /path/to/library:/books:ro -v /path/to/reader-books:/out \
-  inkfollowpoint-convert /books -d /out --skip-existing
-```
+## Privacy
 
-An example Compose service that runs next to a Storyteller installation is in
-[examples/docker-compose.convert.yaml](examples/docker-compose.convert.yaml).
+- The companion app asks for Bluetooth and, optionally, for permission to show its notification. It has no
+  internet permission, no analytics, no accounts, and it stores nothing but your choice of mark.
+- Over the air go a 32-bit number computed from the book title, a 16-bit number for the audio file, the
+  position, the speed and the mark style. Titles and text stay on the devices. The link is not encrypted;
+  someone nearby with a Bluetooth scanner could read these numbers while following is on.
+- The converter works offline. The Docker examples run it without network access.
 
-What the converter does:
+## Contributing
 
-- removes the audio files and SMIL documents and the Media Overlay entries from the package document;
-  text, images, styles and the sentence `span` ids stay untouched
-- writes `META-INF/inkfollowpoint.ifp` (uncompressed, about 36 bytes per sentence) with the timing and the
-  position of every sentence in the visible text of its chapter
-- checks that every sentence id exists in the text and that no two audio files collide
-- warns about alignment that looks wrong: sentences shorter than 300 ms, sentences at the very start of an
-  audio file that otherwise belongs to another chapter (often a narrator's announcement), overlaps
-
-A 2 h 50 min public domain test book (1,241 sentences) shrinks from 82 MB to 346 KB; the time table is 43 KB.
-
-## Companion app (Android)
-
-Android 12 or newer with Bluetooth LE, and the Storyteller app. The app has no internet permission and
-collects nothing. It connects to the media session of the Storyteller app, so it needs no notification
-access, and it offers one Bluetooth LE service that the reader connects to.
-
-1. Install the APK. Until there are releases, CI builds a debug APK for every push (workflow
-   "Companion app", artifact `inkfollowpoint-companion-debug`). Debug builds are signed with a throwaway
-   key; to install a later build you may have to uninstall the earlier one first.
-2. Open InkFollowPoint, tap "Start following" and allow the Bluetooth (and, if you like, notification)
-   permission. A permanent notification shows while it runs.
-3. Play the book in Storyteller. The app shows the book, the audio file, the position and speed, whether a
-   reader is connected, when the last message went out, and the book id the reader compares with its book.
-   It can start and pause the audiobook, jump 15 seconds back or forward, open Storyteller, and it sets how
-   the reader marks the spoken text.
-
-Build it yourself with JDK 17 and Gradle 8.11:
-
-```sh
-gradle -p companion testDebugUnitTest assembleDebug
-# APK: companion/app/build/outputs/apk/debug/app-debug.apk
-```
-
-## Reader firmware
-
-The firmware is a fork of CrossPoint and lives in its own repository; it adds a follow mode and changes
-nothing else. Follow mode is offered in the reader menu ("Follow Audiobook") only for books made with
-`inkfollowpoint-convert`. It is never active after a restart, and it needs the Bluetooth page turner of
-CrossPoint to be off, because both would use the same radio.
-
-Installing and going back works like any CrossPoint update from the SD card: copy the firmware file
-(`.bin`) to the card and choose it under Settings, General, "SD Card Firmware Update". Keep the official CrossPoint firmware file for your device
-on the card as well; installing it the same way brings the reader back to plain CrossPoint. Your books,
-settings and reading positions stay where they are.
-
-## Supported devices
-
-Development and testing happen on an Xteink X4 Pro; only that device is built for now. Other devices that
-run CrossPoint may follow later but will be untested.
-
-## Privacy check for contributors
-
-The history of this repository is public. A check refuses commits and pushes that contain private IP
-addresses, home directories, e-mail addresses, keys or tokens, and optionally a personal list of terms that
-you keep outside the repository:
-
-```sh
-git config core.hooksPath .githooks
-git config inkfollowpoint.privateTermsFile ~/somewhere-private/terms.txt   # one term per line
-python scripts/check_private_data.py --self-test
-```
-
-CI runs the same check over the whole history.
+The project is young and the interfaces may still move. If you want to try it on another CrossPoint device
+or with another player, start with [docs/architecture.md](docs/architecture.md) and
+[docs/development.md](docs/development.md). The history of this repository is meant to be public, so a check
+refuses commits and pushes that contain private data; how to switch it on is in
+[docs/development.md](docs/development.md#privacy-check).
 
 ## Credits
 
@@ -147,4 +175,4 @@ InkFollowPoint is not affiliated with either project.
 
 ## License
 
-MIT, see [LICENSE](LICENSE). Firmware builds based on CrossPoint will carry CrossPoint's licenses.
+MIT, see [LICENSE](LICENSE). Firmware builds based on CrossPoint carry CrossPoint's licenses.

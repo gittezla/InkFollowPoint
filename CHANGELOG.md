@@ -16,6 +16,12 @@ All notable changes to this project. Dates are in YYYY-MM-DD.
   through its media session and offers it to the reader over Bluetooth LE. Foreground service, English and
   German, no internet permission. CI builds a debug APK and runs the protocol unit tests.
 - Private data check for commits and pushes (`scripts/check_private_data.py`, `.githooks/`), also run in CI.
+- Documentation for people who want to use it and for people who want to understand it: a new README, guides
+  for setting up, using and troubleshooting (`docs/setup.md`, `docs/usage.md`, `docs/troubleshooting.md`),
+  and technical documents on the architecture, the converter, the companion app, the firmware and development
+  (`docs/architecture.md`, `docs/converter.md`, `docs/companion-app.md`, `docs/firmware.md`,
+  `docs/development.md`). Places that still need a picture or a video are marked in the text and listed in
+  `docs/media/README.md`.
 
 ### Changed
 

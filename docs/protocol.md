@@ -4,7 +4,9 @@ Version 1. The companion app 0.1.0 and the first firmware build use it.
 
 The companion app on the phone reads the playback state of the Storyteller app and sends it to the reader
 over Bluetooth Low Energy. The reader finds the sentence on its own, using the time table of the book
-(see [timetable-format.md](timetable-format.md)).
+(see [timetable-format.md](timetable-format.md)). Why the protocol looks like this is explained in
+[architecture.md](architecture.md); how each side implements it, in [companion-app.md](companion-app.md) and
+[firmware.md](firmware.md).
 
 ## Roles
 

@@ -1,0 +1,154 @@
+# Using it
+
+Everything is set up as in [setup.md](setup.md). This page describes a normal session, the app screen, the
+mark styles and how the reader behaves when you pause, jump or put it away.
+
+## A session
+
+1. On the phone, open **InkFollowPoint** and tap **Start following** (it stays on until you stop it or the
+   phone restarts).
+2. Play the book in **Storyteller**.
+3. On the reader, open the book and choose **Follow Audiobook** in the reader menu.
+
+The order does not matter. The reader looks for the phone for as long as follow mode is on, and the phone
+waits for the reader for as long as following is on.
+
+To end it, choose "Follow Audiobook" on the reader again, or just stop listening: ten minutes without news
+from the phone about this book, and the reader switches follow mode off by itself.
+
+> **Media to add [V1], video `media/demo-follow.gif`:** a normal session, the same clip as in the README.
+
+## The app screen
+
+The app has one screen. From top to bottom:
+
+> **Media to add [S2], screenshot `media/app-following.png`:** the upper half of the screen while following:
+> chip "Active", the Audiobook card with a book playing, the Reader card with "1 reader connected".
+
+> **Media to add [S3], screenshot `media/app-mark.png`:** the lower half: the card "Mark on the reader" with
+> the five styles and the two lengths, and the card "How it works" with its three ticks.
+
+**Start following / Stop following.** The main switch. The chip next to the app name says "Active" or "Off".
+Off means: no Bluetooth, no watching of Storyteller, no notification.
+
+**Audiobook.** What Storyteller is doing, as the app sees it.
+
+| You see | It means |
+| --- | --- |
+| Following is off | The main switch is off. |
+| Storyteller is not running | The app cannot reach Storyteller's player. Open Storyteller; the app tries again every ten seconds. |
+| No audiobook loaded in Storyteller | Storyteller runs but has no book in its player. Start a book there. |
+| Playing / Paused | A book is loaded. Below: book title, audio file, position in that file, speed. |
+
+With a book loaded there are three buttons: **−15 s**, **Play** or **Pause**, **+15 s**. They steer
+Storyteller's player, like the buttons of a headset would. The jumps also cross from one audio file into the
+next or the previous one where Storyteller's player allows it. **Open Storyteller** brings the Storyteller
+app to the front.
+
+**Reader.** Whether a reader listens.
+
+| You see | It means |
+| --- | --- |
+| Not searching | The main switch is off. |
+| Starting Bluetooth | The Bluetooth service is being set up. This takes a moment at most. |
+| Bluetooth is off or not available | Switch Bluetooth on, then stop and start following. |
+| Waiting for the reader | The phone can be found. No reader has connected yet. |
+| 1 reader connected | A reader receives the position. |
+
+Below, for the curious and for finding faults: when the last message went out, how many went out, and the
+**book id**, the number the reader compares with its own book.
+
+**Mark on the reader.** How the reader shows the spoken text; see the next section. A change shows on the
+reader at once.
+
+**How it works.** The three steps of a session, ticked as they are fulfilled: following started, audiobook
+playing, reader connected.
+
+The colored dots follow one rule: green is good, amber is waiting, gray is off.
+
+## Mark styles
+
+| Style | What the reader draws |
+| --- | --- |
+| Line under the text | A line under every line of the spoken text. The calmest style, and the default. |
+| Frame | A frame around the spoken text, one per text line. |
+| Gray background | The spoken text on gray, like a text marker. |
+| Bar in the margin | A bar in the left margin next to the lines that hold the spoken text. Nothing is drawn into the text. |
+| None, only turn pages | No mark. The reader only turns the pages. |
+
+> **Media to add [P2], photos `media/mark-underline.jpg`, `media/mark-frame.jpg`, `media/mark-gray.jpg`,
+> `media/mark-bar.jpg`:** one close-up per style, always the same paragraph and the same sentence, so they
+> can be compared.
+
+> **Media to add [V3], video `media/demo-mark-styles.gif`:** the phone and the reader in one picture; tap
+> through the styles in the app and show the reader change each time. About 30 seconds.
+
+**Length.** "Whole sentence" marks the sentence that is being spoken. "About six words" marks only the part
+of the sentence the voice is in, and moves through the sentence. That place is an estimate: the book has
+times for sentences, not for words, so the reader assumes the sentence is spoken evenly. Inside a long
+sentence the short mark can be a few words early or late. Short sentences are always marked whole.
+
+> **Media to add [P4], photo `media/mark-short.jpg`:** a long sentence with the short mark in its middle.
+
+Some things are the same for every style:
+
+- The mark moves at most once a second. Very short sentences that follow each other faster share one move.
+- A page with a picture on it gets no mark. Repainting such a page takes too long to do for every sentence.
+  The page still turns at the right moment.
+- The reader shows the page about half a second ahead of the voice, because the message from the phone and
+  the e-ink screen both need a moment.
+
+**About the gray background.** On the X4 Pro, with CrossPoint's text anti-aliasing switched on and in light
+mode, the gray is the screen's own gray. In every other case (dark mode, anti-aliasing off) it is a fine
+pattern of black dots. In the dot pattern, letters of the previous page can sometimes show through as white
+shapes. If that bothers you, set the reader's "Refresh Frequency" to 1 page, or choose another style.
+
+## While you listen
+
+**Pausing.** Pause in Storyteller, in the companion app or on your headset. The mark stays on the sentence
+where the voice stopped. Two minutes after the pause the reader may go to sleep on its usual timeout.
+
+**Jumping.** Jump back or forward, pick a chapter in Storyteller, or let Storyteller continue at the place
+where you stopped yesterday. The reader goes there. A jump into another chapter takes longer the first time,
+because CrossPoint lays the chapter out when it is opened first.
+
+**Speed.** Change it in Storyteller. The reader hears of it and keeps time accordingly.
+
+**Turning pages by hand.** You can look ahead or back. The reader leaves you there until the voice reaches
+the next page, then it returns to the voice. If you leave the chapter, it returns almost at once.
+
+**Before the first sentence.** Opening music or an announcement that has no text in the book has no
+sentence. The reader waits and starts with the first sentence that has one.
+
+**Sleep.** While the book plays, the reader does not go to sleep by itself. When you send it to sleep, or
+when it falls asleep after a pause, follow mode ends. After waking up, choose "Follow Audiobook" again.
+Follow mode is never on after a restart, so a reader that is put away does not search for a phone.
+
+**Another book.** If the phone plays a different book than the one open on the reader, the reader shows
+"Phone plays another book" once and does nothing. Open the right book, or play the right one.
+
+**Battery.** The reader's Bluetooth is on only while follow mode is on. The phone sends a few messages a
+minute. The e-ink screen is repainted with every sentence, which costs more than reading alone but far less
+than a backlit screen.
+
+## Notes on the reader
+
+Follow mode tells you what it does with short notes on the screen.
+
+| Note | Meaning |
+| --- | --- |
+| Waiting for the phone | Follow mode is on and looks for a phone with the companion app. |
+| Phone connected | Found one. From now on the reader follows. |
+| Phone plays another book | The phone plays a book other than the one open here. |
+| Turn off the page turner first | CrossPoint's Bluetooth page turner is on. Both use the same radio, so only one can run. Switch the page turner off, then choose "Follow Audiobook" again. |
+| Following not possible | Bluetooth could not be started, or the book's time table could not be read. See [troubleshooting.md](troubleshooting.md#following-not-possible). |
+| Follow audiobook off | Follow mode has ended, by your choice or after ten minutes of silence. |
+
+> **Media to add [P6], photo `media/reader-notes.jpg`:** the reader with the note "Phone connected" (or
+> "Waiting for the phone") on a page.
+
+## Things it does not do
+
+- It does not play audio on the reader, and it does not steer the audiobook from the reader.
+- It does not write your reading position anywhere but on the reader, where CrossPoint keeps it as always.
+- It does not work with players other than Storyteller, or with books Storyteller has not aligned.

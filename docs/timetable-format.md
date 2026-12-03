@@ -5,6 +5,9 @@ positions in the audiobook to sentences in the text: their ids and where they ar
 their chapter. It is stored uncompressed inside the EPUB, so a
 reader can seek into it directly and binary-search it without unpacking it into RAM.
 
+The converter writes it ([converter.md](converter.md)), the firmware reads it ([firmware.md](firmware.md));
+the reasons for the layout are in [architecture.md](architecture.md).
+
 All numbers are little endian. Strings are UTF-8 and end with a NUL byte; every string field holds the
 offset of its string from the start of the string area.
 
