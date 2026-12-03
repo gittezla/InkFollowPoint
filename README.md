@@ -39,7 +39,7 @@ inkfollowpoint-convert                           ▼
 | `inkfollowpoint-convert` | [convert/](convert/) | 0.2.1, works on Storyteller 2.14 readaloud EPUBs |
 | Time table format | [docs/timetable-format.md](docs/timetable-format.md) | version 2 |
 | Phone to reader protocol | [docs/protocol.md](docs/protocol.md) | version 1 |
-| Companion app for Android | [companion/](companion/) | 0.1.1, builds in CI, untested with a reader |
+| Companion app for Android | [companion/](companion/) | 0.2.0, builds in CI, untested with a reader |
 | Reader firmware (CrossPoint fork) | separate repository | stage 1 (page following) builds, untested |
 
 ## inkfollowpoint-convert
@@ -93,7 +93,8 @@ access, and it offers one Bluetooth LE service that the reader connects to.
    key; to install a later build you may have to uninstall the earlier one first.
 2. Open InkFollowPoint, tap "Start following" and allow the Bluetooth (and, if you like, notification)
    permission. A permanent notification shows while it runs.
-3. Play the book in Storyteller. The app shows the book, the audio file and the position it sends.
+3. Play the book in Storyteller. The app shows the book, the audio file, the position and speed, whether a
+   reader is connected, when the last message went out, and the book id the reader compares with its book.
 
 Build it yourself with JDK 17 and Gradle 8.11:
 

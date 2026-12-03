@@ -8,33 +8,192 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="24dp">
+        android:paddingStart="20dp"
+        android:paddingTop="24dp"
+        android:paddingEnd="20dp"
+        android:paddingBottom="32dp">
+
+        <!-- Header: name and whether following is on -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/app_name"
+                android:textColor="?android:attr/textColorPrimary"
+                android:textSize="28sp" />
+
+            <TextView
+                android:id="@+id/chip"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/chip"
+                android:paddingStart="14dp"
+                android:paddingTop="5dp"
+                android:paddingEnd="14dp"
+                android:paddingBottom="5dp"
+                android:text="@string/chip_off"
+                android:textColor="@color/on_chip"
+                android:textSize="13sp" />
+        </LinearLayout>
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/app_name"
-            android:textAppearance="@android:style/TextAppearance.DeviceDefault.Large" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:text="@string/intro" />
+            android:layout_marginTop="6dp"
+            android:text="@string/tagline"
+            android:textColor="?android:attr/textColorSecondary"
+            android:textSize="15sp" />
 
         <Button
             android:id="@+id/toggle"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:text="@string/start" />
+            android:layout_height="56dp"
+            android:layout_marginTop="20dp"
+            android:text="@string/start"
+            android:textSize="16sp" />
+
+        <!-- Audiobook: what Storyteller is doing -->
+        <LinearLayout style="@style/Card">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    style="@style/CardTitle"
+                    android:text="@string/card_player" />
+
+                <TextView
+                    android:id="@+id/player_dot"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/dot"
+                    android:textColor="@color/muted"
+                    android:textSize="16sp" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/player_state"
+                style="@style/Headline"
+                android:text="@string/player_off" />
+
+            <ProgressBar
+                android:id="@+id/progress"
+                style="?android:attr/progressBarStyleHorizontal"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:max="1000"
+                android:visibility="gone" />
+
+            <LinearLayout
+                android:id="@+id/player_rows"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <LinearLayout style="@style/Row">
+                    <TextView style="@style/Label" android:text="@string/label_book" />
+                    <TextView android:id="@+id/book" style="@style/Value" />
+                </LinearLayout>
+
+                <LinearLayout style="@style/Row">
+                    <TextView style="@style/Label" android:text="@string/label_track" />
+                    <TextView android:id="@+id/track" style="@style/Value" />
+                </LinearLayout>
+
+                <LinearLayout style="@style/Row">
+                    <TextView style="@style/Label" android:text="@string/label_position" />
+                    <TextView android:id="@+id/position" style="@style/Value" />
+                </LinearLayout>
+
+                <LinearLayout style="@style/Row">
+                    <TextView style="@style/Label" android:text="@string/label_speed" />
+                    <TextView android:id="@+id/speed" style="@style/Value" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Reader: the Bluetooth side -->
+        <LinearLayout style="@style/Card">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    style="@style/CardTitle"
+                    android:text="@string/card_reader" />
+
+                <TextView
+                    android:id="@+id/reader_dot"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/dot"
+                    android:textColor="@color/muted"
+                    android:textSize="16sp" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/reader_state"
+                style="@style/Headline"
+                android:text="@string/reader_off" />
+
+            <LinearLayout
+                android:id="@+id/reader_rows"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <LinearLayout style="@style/Row">
+                    <TextView style="@style/Label" android:text="@string/label_last_message" />
+                    <TextView android:id="@+id/last_message" style="@style/Value" />
+                </LinearLayout>
+
+                <LinearLayout style="@style/Row">
+                    <TextView style="@style/Label" android:text="@string/label_sent" />
+                    <TextView android:id="@+id/sent" style="@style/Value" />
+                </LinearLayout>
+
+                <LinearLayout style="@style/Row">
+                    <TextView style="@style/Label" android:text="@string/label_book_id" />
+                    <TextView android:id="@+id/book_id" style="@style/Value" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Steps, ticked off as they are done -->
+        <LinearLayout style="@style/Card">
+
+            <TextView
+                style="@style/CardTitle"
+                android:layout_width="match_parent"
+                android:text="@string/card_steps" />
+
+            <TextView android:id="@+id/step1" style="@style/Step" />
+            <TextView android:id="@+id/step2" style="@style/Step" />
+            <TextView android:id="@+id/step3" style="@style/Step" />
+        </LinearLayout>
 
         <TextView
-            android:id="@+id/status"
+            android:id="@+id/footer"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:lineSpacingExtra="4dp"
-            android:textIsSelectable="true" />
+            android:layout_marginTop="20dp"
+            android:gravity="center_horizontal"
+            android:textColor="?android:attr/textColorSecondary"
+            android:textSize="12sp" />
     </LinearLayout>
 </ScrollView>

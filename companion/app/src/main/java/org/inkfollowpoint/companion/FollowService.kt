@@ -27,6 +27,7 @@ class FollowService : Service() {
     private var lastSent: Protocol.State? = null
     private var seekPending = false
     private var resendPending = false
+    private var sentCount = 0
 
     private val ticker = object : Runnable {
         override fun run() {
@@ -99,9 +100,15 @@ class FollowService : Service() {
         status = status.copy(
             storyteller = snap.connected,
             title = snap.title,
-            track = snap.mediaId?.substringAfterLast('/'),
+            track = snap.mediaId?.let { Protocol.percentDecode(it.substringBefore('#').substringBefore('?')) }
+                ?.substringAfterLast('/'),
             positionMs = snap.positionMs,
+            durationMs = snap.durationMs,
             playing = snap.playing,
+            speed = snap.speed,
+            bookId = snap.title?.let { Protocol.bookId(it) },
+            lastSentAt = lastSentAt,
+            sentCount = sentCount,
         )
         publishStatus()
     }
@@ -112,6 +119,7 @@ class FollowService : Service() {
         resendPending = !broadcaster.update(Protocol.encode(state.copy(seq = seq)))
         lastSent = state
         lastSentAt = now
+        sentCount += 1
         if (!resendPending) seekPending = false
     }
 
@@ -142,7 +150,13 @@ class FollowService : Service() {
         val title: String? = null,
         val track: String? = null,
         val positionMs: Long = 0,
+        val durationMs: Long = 0,
         val playing: Boolean = false,
+        val speed: Float = 1f,
+        val bookId: Long? = null,
+        /** SystemClock.elapsedRealtime() of the last message, 0 before the first. */
+        val lastSentAt: Long = 0,
+        val sentCount: Int = 0,
         val advertising: Boolean = false,
         val readers: Int = 0,
         val bluetoothProblem: Boolean = false,

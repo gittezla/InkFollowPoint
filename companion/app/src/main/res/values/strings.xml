@@ -1,23 +1,51 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">InkFollowPoint</string>
-    <string name="intro">Play an audiobook in Storyteller, then open the book on the reader and choose \"Follow Audiobook\" in the reader menu.</string>
+    <string name="tagline">Your e-reader follows the audiobook that Storyteller plays.</string>
     <string name="start">Start following</string>
     <string name="stop">Stop following</string>
-    <string name="status_off">Following is off.</string>
-    <string name="storyteller_connected">Storyteller: connected</string>
-    <string name="storyteller_missing">Storyteller: not playing or not installed</string>
-    <string name="book">Book: %1$s</string>
-    <string name="track">Track: %1$s at %2$s</string>
-    <string name="playing">Playing</string>
-    <string name="paused">Paused</string>
-    <string name="waiting_for_reader">Waiting for the reader</string>
+    <string name="chip_on">Active</string>
+    <string name="chip_off">Off</string>
+    <string name="dot" translatable="false">●</string>
+
+    <string name="card_player">Audiobook</string>
+    <string name="player_off">Following is off</string>
+    <string name="player_missing">Storyteller is not running</string>
+    <string name="player_idle">No audiobook loaded in Storyteller</string>
+    <string name="player_playing">Playing</string>
+    <string name="player_paused">Paused</string>
+    <string name="label_book">Book</string>
+    <string name="label_track">Audio file</string>
+    <string name="label_position">Position</string>
+    <string name="label_speed">Speed</string>
+    <string name="position_of">%1$s of %2$s</string>
+    <string name="speed_value">%1$s×</string>
+
+    <string name="card_reader">Reader</string>
+    <string name="reader_off">Not searching</string>
+    <string name="reader_waiting">Waiting for the reader</string>
     <string name="bluetooth_starting">Starting Bluetooth</string>
     <string name="bluetooth_problem">Bluetooth is off or not available</string>
     <plurals name="readers">
         <item quantity="one">%d reader connected</item>
         <item quantity="other">%d readers connected</item>
     </plurals>
+    <string name="label_last_message">Last message</string>
+    <string name="last_message_none">none yet</string>
+    <string name="last_message_now">just now</string>
+    <string name="last_message_ago">%1$d s ago</string>
+    <string name="label_sent">Messages sent</string>
+    <string name="label_book_id">Book id</string>
+    <string name="book_id_none">no book</string>
+
+    <string name="card_steps">How it works</string>
+    <string name="step1">Start following in this app</string>
+    <string name="step2">Play the audiobook in Storyteller</string>
+    <string name="step3">On the reader: open the book, then choose \"Follow Audiobook\" in the reader menu</string>
+    <string name="step_done" translatable="false">✓ %1$s</string>
+    <string name="step_open" translatable="false">○ %1$s</string>
+
+    <string name="footer">Version %1$s. No internet access, nothing is collected.</string>
     <string name="channel_name">Following</string>
     <string name="notification_text">Sending the audiobook position to the reader</string>
 </resources>

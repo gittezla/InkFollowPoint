@@ -21,6 +21,7 @@ class StorytellerWatcher(private val context: Context, private val onChange: (se
         val title: String?,
         val mediaId: String?,
         val positionMs: Long,
+        val durationMs: Long,
         val playing: Boolean,
         val speed: Float,
     )
@@ -91,12 +92,13 @@ class StorytellerWatcher(private val context: Context, private val onChange: (se
     }
 
     fun snapshot(): Snapshot {
-        val c = controller ?: return Snapshot(false, null, null, 0, false, 1f)
+        val c = controller ?: return Snapshot(false, null, null, 0, 0, false, 1f)
         return Snapshot(
             connected = true,
             title = c.mediaMetadata.albumTitle?.toString() ?: c.mediaMetadata.title?.toString(),
             mediaId = c.currentMediaItem?.mediaId,
             positionMs = c.currentPosition,
+            durationMs = c.duration.coerceAtLeast(0),  // unknown is a large negative number
             playing = c.isPlaying,
             speed = c.playbackParameters.speed,
         )

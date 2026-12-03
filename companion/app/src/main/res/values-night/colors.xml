@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="card_bg">#FF26262E</color>
+    <color name="ok">#FF81C784</color>
+    <color name="warn">#FFFFB74D</color>
+    <color name="muted">#FF8A8A93</color>
+    <color name="on_chip">#FF101014</color>
+</resources>

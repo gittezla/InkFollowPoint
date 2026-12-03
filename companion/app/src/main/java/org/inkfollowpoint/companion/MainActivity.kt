@@ -3,14 +3,36 @@ package org.inkfollowpoint.companion
 import android.Manifest
 import android.app.Activity
 import android.content.pm.PackageManager
+import android.content.res.ColorStateList
 import android.os.Bundle
+import android.os.SystemClock
+import android.view.View
 import android.widget.Button
+import android.widget.ProgressBar
 import android.widget.TextView
+import java.util.Locale
 
+/** One screen: the switch, what the audiobook is doing, whether a reader listens, and the steps to get there. */
 class MainActivity : Activity() {
 
-    private lateinit var statusView: TextView
+    private lateinit var chip: TextView
     private lateinit var toggle: Button
+    private lateinit var playerDot: TextView
+    private lateinit var playerState: TextView
+    private lateinit var progress: ProgressBar
+    private lateinit var playerRows: View
+    private lateinit var book: TextView
+    private lateinit var track: TextView
+    private lateinit var position: TextView
+    private lateinit var speed: TextView
+    private lateinit var readerDot: TextView
+    private lateinit var readerState: TextView
+    private lateinit var readerRows: View
+    private lateinit var lastMessage: TextView
+    private lateinit var sent: TextView
+    private lateinit var bookId: TextView
+    private lateinit var steps: List<TextView>
+
     private val refresh: () -> Unit = { runOnUiThread { render() } }
 
     private val permissions = arrayOf(
@@ -22,8 +44,27 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
-        statusView = findViewById(R.id.status)
+        chip = findViewById(R.id.chip)
         toggle = findViewById(R.id.toggle)
+        playerDot = findViewById(R.id.player_dot)
+        playerState = findViewById(R.id.player_state)
+        progress = findViewById(R.id.progress)
+        playerRows = findViewById(R.id.player_rows)
+        book = findViewById(R.id.book)
+        track = findViewById(R.id.track)
+        position = findViewById(R.id.position)
+        speed = findViewById(R.id.speed)
+        readerDot = findViewById(R.id.reader_dot)
+        readerState = findViewById(R.id.reader_state)
+        readerRows = findViewById(R.id.reader_rows)
+        lastMessage = findViewById(R.id.last_message)
+        sent = findViewById(R.id.sent)
+        bookId = findViewById(R.id.book_id)
+        steps = listOf(findViewById(R.id.step1), findViewById(R.id.step2), findViewById(R.id.step3))
+
+        val version = packageManager.getPackageInfo(packageName, 0).versionName ?: ""
+        findViewById<TextView>(R.id.footer).text = getString(R.string.footer, version)
+
         toggle.setOnClickListener {
             if (FollowService.running) {
                 FollowService.stop(this)
@@ -60,29 +101,97 @@ class MainActivity : Activity() {
     }.toTypedArray()
 
     private fun render() {
+        val running = FollowService.running
         val s = FollowService.status
-        toggle.setText(if (FollowService.running) R.string.stop else R.string.start)
-        if (!FollowService.running) {
-            statusView.setText(R.string.status_off)
-            return
+        val hasBook = running && s.storyteller && s.title != null
+
+        toggle.setText(if (running) R.string.stop else R.string.start)
+        chip.setText(if (running) R.string.chip_on else R.string.chip_off)
+        chip.backgroundTintList = ColorStateList.valueOf(getColor(if (running) R.color.ok else R.color.muted))
+
+        // Audiobook
+        playerState.setText(
+            when {
+                !running -> R.string.player_off
+                !s.storyteller -> R.string.player_missing
+                !hasBook -> R.string.player_idle
+                s.playing -> R.string.player_playing
+                else -> R.string.player_paused
+            },
+        )
+        playerDot.setTextColor(
+            getColor(
+                when {
+                    hasBook && s.playing -> R.color.ok
+                    hasBook -> R.color.warn
+                    else -> R.color.muted
+                },
+            ),
+        )
+        playerRows.visibility = if (hasBook) View.VISIBLE else View.GONE
+        progress.visibility = if (hasBook && s.durationMs > 0) View.VISIBLE else View.GONE
+        if (hasBook) {
+            book.text = s.title
+            track.text = s.track ?: ""
+            position.text = if (s.durationMs > 0) {
+                getString(R.string.position_of, formatTime(s.positionMs), formatTime(s.durationMs))
+            } else {
+                formatTime(s.positionMs)
+            }
+            speed.text = getString(R.string.speed_value, formatSpeed(s.speed))
+            if (s.durationMs > 0) {
+                progress.progress = (s.positionMs.coerceIn(0, s.durationMs) * 1000 / s.durationMs).toInt()
+            }
         }
-        val lines = mutableListOf<String>()
-        lines += if (s.storyteller) getString(R.string.storyteller_connected) else getString(R.string.storyteller_missing)
-        s.title?.let { lines += getString(R.string.book, it) }
-        s.track?.let { lines += getString(R.string.track, it, formatTime(s.positionMs)) }
-        lines += getString(if (s.playing) R.string.playing else R.string.paused)
-        lines += when {
+
+        // Reader
+        val connected = running && s.readers > 0
+        readerState.text = when {
+            !running -> getString(R.string.reader_off)
             s.bluetoothProblem -> getString(R.string.bluetooth_problem)
-            s.readers > 0 -> resources.getQuantityString(R.plurals.readers, s.readers, s.readers)
-            s.advertising -> getString(R.string.waiting_for_reader)
+            connected -> resources.getQuantityString(R.plurals.readers, s.readers, s.readers)
+            s.advertising -> getString(R.string.reader_waiting)
             else -> getString(R.string.bluetooth_starting)
         }
-        statusView.text = lines.joinToString("\n")
+        readerDot.setTextColor(
+            getColor(
+                when {
+                    connected -> R.color.ok
+                    running && s.advertising && !s.bluetoothProblem -> R.color.warn
+                    else -> R.color.muted
+                },
+            ),
+        )
+        readerRows.visibility = if (running) View.VISIBLE else View.GONE
+        if (running) {
+            lastMessage.text = when {
+                s.lastSentAt == 0L -> getString(R.string.last_message_none)
+                else -> {
+                    val seconds = (SystemClock.elapsedRealtime() - s.lastSentAt) / 1000
+                    if (seconds < 2) getString(R.string.last_message_now) else getString(R.string.last_message_ago, seconds)
+                }
+            }
+            sent.text = String.format(Locale.getDefault(), "%d", s.sentCount)
+            bookId.text = s.bookId?.let { String.format(Locale.ROOT, "%08X", it) } ?: getString(R.string.book_id_none)
+        }
+
+        // Steps
+        val done = listOf(running, hasBook && s.playing, connected)
+        val labels = listOf(R.string.step1, R.string.step2, R.string.step3)
+        steps.forEachIndexed { i, view ->
+            view.text = getString(if (done[i]) R.string.step_done else R.string.step_open, getString(labels[i]))
+            view.setTextColor(getColor(if (done[i]) R.color.ok else R.color.muted))
+        }
     }
 
     private fun formatTime(ms: Long): String {
         val total = ms / 1000
-        return "%d:%02d:%02d".format(total / 3600, (total / 60) % 60, total % 60)
+        return String.format(Locale.ROOT, "%d:%02d:%02d", total / 3600, (total / 60) % 60, total % 60)
+    }
+
+    private fun formatSpeed(speed: Float): String {
+        val text = String.format(Locale.getDefault(), "%.2f", speed)
+        return text.trimEnd('0').trimEnd('.', ',')
     }
 
     companion object {
