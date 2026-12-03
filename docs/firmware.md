@@ -8,19 +8,78 @@ and ported without reading the code first.
 What follow mode looks like from the outside is in [usage.md](usage.md). The data it works on is specified
 in [timetable-format.md](timetable-format.md) and [protocol.md](protocol.md).
 
-> **Media to add [V1], video `media/demo-follow.gif`:** the reader following, the same clip as in the
+> **Media to add [V3], video `media/demo-follow.gif`:** the reader following, the same clip as in the
 > README. A reader of this page should have seen the behaviour before reading how it is made.
 
-> **Media to add [V4], video `media/demo-jump.gif`:** a jump: tap "+15 s" a few times or pick another
+> **Media to add [V5], video `media/demo-jump.gif`:** a jump: tap "+15 s" a few times or pick another
 > chapter in Storyteller, and the reader lands on the new page. Shows the path "seek, message, lookup, page".
 
-## Scope
+## How the fork differs from CrossPoint
 
-- Base: CrossPoint 2.1.0-rc. Builds identify themselves with `ifp` in the version string.
-- Device: Xteink X4 Pro (ESP32-S3 with PSRAM, SSD1677 e-ink controller). Follow mode is compiled in with
-  the build flag `INKFOLLOWPOINT=1`, which only the X4 Pro environments set. Without the flag the fork
-  builds plain CrossPoint.
-- Everything the fork adds is inside `#if INKFOLLOWPOINT`. The change is about 1,600 lines in 20 files.
+In one sentence: the fork is CrossPoint 2.1.0-rc plus follow mode, and nothing else.
+
+**The numbers.** Compared with the CrossPoint commit it is based on (`a2b0d48`), the fork
+
+- touches 20 of about 1,200 files
+- adds 1,586 lines and removes 25
+- of these, 1,046 lines are in 9 new files, and 540 lines are additions to 11 existing files
+- CrossPoint's own code in `src/` and `lib/` is about 247,000 lines of C and C++, so the fork is well under
+  one percent of it
+
+**Line by line.** Every file the fork touches:
+
+| File | New or changed | Lines added / removed | What |
+| --- | --- | --- | --- |
+| `lib/FollowAlong/src/FollowLink.cpp` | new | 285 / 0 | The Bluetooth link to the phone |
+| `lib/FollowAlong/include/FollowLink.h` | new | 92 / 0 | |
+| `lib/FollowAlong/src/FollowTimeTable.cpp` | new | 128 / 0 | Reading and searching the time table |
+| `lib/FollowAlong/include/FollowTimeTable.h` | new | 67 / 0 | |
+| `lib/FollowAlong/library.json` | new | 11 / 0 | Declares the library to the build |
+| `src/activities/reader/FollowMode.cpp` | new | 179 / 0 | Follow mode for one open book |
+| `src/activities/reader/FollowMode.h` | new | 68 / 0 | |
+| `test/follow_offsets/FollowOffsetsTest.cpp` | new | 165 / 0 | Host test against the converter |
+| `test/follow_offsets/CMakeLists.txt` | new | 51 / 0 | |
+| `src/activities/reader/EpubReaderActivity.cpp` | changed | 372 / 17 | The reader screen: asking follow mode, turning to the page, drawing the mark, stopping before sleep and Wi-Fi |
+| `src/activities/reader/EpubReaderActivity.h` | changed | 42 / 0 | |
+| `src/activities/reader/EpubReaderMenuActivity.cpp` | changed | 20 / 3 | The menu entry "Follow Audiobook" |
+| `src/activities/reader/EpubReaderMenuActivity.h` | changed | 11 / 3 | |
+| `lib/GfxRenderer/GfxRenderer.cpp` | changed | 38 / 0 | One new drawing function for the gray mark |
+| `lib/GfxRenderer/GfxRenderer.h` | changed | 6 / 0 | |
+| `src/main.cpp` | changed | 31 / 2 | Keeps page turner, Wi-Fi, sleep and CPU scaling off the radio while follow mode has it |
+| `lib/I18n/translations/english.yaml` | changed | 8 / 0 | Seven new texts |
+| `lib/I18n/translations/german.yaml` | changed | 8 / 0 | The same in German |
+| `platformio.ini` | changed | 3 / 0 | The build flag, in the three X4 Pro environments |
+| `test/CMakeLists.txt` | changed | 1 / 0 | Registers the host test |
+
+**How it is kept apart.** Everything the fork adds is inside `#if INKFOLLOWPOINT`. Only the X4 Pro
+environments set `INKFOLLOWPOINT=1`; for every other device, and without the flag, the source builds plain
+CrossPoint. The 25 removed lines are lines that had to change shape, for example function signatures that
+got a parameter.
+
+**What the fork does not touch.**
+
+- The start of the firmware, the partition layout and both update paths (SD card and online). That is why
+  going back to CrossPoint works the same way as getting here.
+- Settings and their file, the book cache, reading positions, and every file format on the SD card. Follow
+  mode keeps no setting and writes no file of its own; a reader that goes back to CrossPoint finds
+  everything as it was.
+- The display driver, the fonts, the layout of pages. The mark is drawn with CrossPoint's ordinary drawing
+  functions, plus the one new function for the gray planes.
+- CrossPoint's Bluetooth page turner. Follow mode has its own small Bluetooth code and only makes sure the
+  two never use the radio at the same time.
+- Wi-Fi, sync, the web server, plugins, all other screens.
+
+**What you notice as a user.**
+
+- With a book that has a time table, the reader menu has one more entry, "Follow Audiobook". With every
+  other book the menu is as before.
+- While follow mode is off, the reader behaves like CrossPoint. The added code does nothing until follow
+  mode is switched on, apart from checking, when a book is opened, whether it has a time table.
+- The firmware version the reader shows carries `ifp`.
+- The online update in the settings still points at CrossPoint's releases. Installing one replaces
+  InkFollowPoint with plain CrossPoint. That is a second way back, and a reason not to tap it by accident.
+
+**Device.** Xteink X4 Pro (ESP32-S3 with PSRAM, SSD1677 e-ink controller).
 
 ## Where the code is
 
@@ -75,7 +134,8 @@ A three-hour book needs about 43 KB for the table.
 
 The ESP32 has one radio, and CrossPoint already uses it for two things that must not run together with
 anything else: Wi-Fi (sync, updates, plugins) and its own Bluetooth page turner. Follow mode is the third
-user, so most of `FollowLink` is about ownership.
+user, so most of `FollowLink` is about ownership. The same story from the outside, with the Bluetooth terms
+explained, is in [bluetooth.md](bluetooth.md).
 
 - **A worker task does all radio work.** `start()` and `stop()` only set flags. The task brings the NimBLE
   stack up, scans, connects, and at the end takes everything down again. The reader's loop never waits for
@@ -184,7 +244,7 @@ previous page had letters, the old letters can show through the pattern as white
 derived from the display driver and not measured: there the white pixels of the pattern are driven harder
 than elsewhere, which washes out the single black pixels between them.
 
-> **Media to add [P7], photo `media/gray-ghosting.jpg`:** close-up of that effect. The same picture as in
+> **Media to add [P10], photo `media/gray-ghosting.jpg`:** close-up of that effect. The same picture as in
 > troubleshooting.md.
 
 **The panel's own gray.** On the X4 Pro, with text anti-aliasing on, CrossPoint renders a text page with a

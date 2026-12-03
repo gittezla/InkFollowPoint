@@ -52,10 +52,10 @@ Then:
    switch it off while it writes.
 4. Leave the CrossPoint file on the card.
 
-> **Media to add [P5], photo `media/reader-sd-update.jpg`:** the reader showing "SD Card Firmware Update"
+> **Media to add [P1], photo `media/reader-sd-update.jpg`:** the reader showing "SD Card Firmware Update"
 > with the two firmware files in the list.
 
-> **Media to add [V5], video `media/demo-firmware-update.gif`:** choosing the file, the confirmation, the
+> **Media to add [V1], video `media/demo-firmware-update.gif`:** choosing the file, the confirmation, the
 > progress and the restart. About 30 seconds, cut where it only waits.
 
 ### Coming from the original firmware
@@ -161,9 +161,9 @@ The companion app is the small app that tells the reader where the audiobook is.
 4. Allow **Nearby devices** (this is Android's name for the Bluetooth permission; the app needs it to be
    found by the reader). Allow notifications if you want to see the note that the app is running.
 
-> **Media to add [S1], screenshot `media/app-off.png`:** the app right after the first start, following off.
+> **Media to add [S2], screenshot `media/app-off.png`:** the app right after the first start, following off.
 
-> **Media to add [S4], screenshot `media/app-permission.png`:** Android's question about "Nearby devices".
+> **Media to add [S1], screenshot `media/app-permission.png`:** Android's question about "Nearby devices".
 
 While following is on, a permanent notification says "Sending the audiobook position to the reader". It is
 there because Android only lets an app keep a Bluetooth service open in the background while it shows one.
@@ -177,9 +177,9 @@ there because Android only lets an app keep a Bluetooth service open in the back
 4. The reader shows "Waiting for the phone" and, a few seconds later, "Phone connected". It jumps to the page
    the voice is on and marks the sentence.
 
-> **Media to add [P3], photo `media/reader-menu.jpg`:** the reader menu with the entry "Follow Audiobook".
+> **Media to add [P2], photo `media/reader-menu.jpg`:** the reader menu with the entry "Follow Audiobook".
 
-> **Media to add [S2], screenshot `media/app-following.png`:** the app with everything green: "Active",
+> **Media to add [S4], screenshot `media/app-following.png`:** the app with everything green: "Active",
 > "Playing", "1 reader connected", three ticked steps.
 
 If the entry "Follow Audiobook" is missing, or the reader keeps waiting, see

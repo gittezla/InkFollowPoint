@@ -33,7 +33,7 @@ flowchart LR
 | Companion app | phone (Android) | Reads Storyteller's playback state, offers it over Bluetooth LE. | Kotlin |
 | Follow mode | e-reader | Finds the sentence for a playback position, shows its page, marks it. | C++ (ESP32-S3, CrossPoint fork) |
 
-> **Media to add [P8], photo `media/setup-overview.jpg`:** phone, reader and, if you like, the computer with
+> **Media to add [P11], photo `media/setup-overview.jpg`:** phone, reader and, if you like, the computer with
 > the converter's output on the screen, arranged in the order of the diagram. Optional, for people who skip
 > diagrams.
 
@@ -192,6 +192,7 @@ was the simplest thing that could work, and on the X4 Pro it works well enough t
 
 - The converter: [converter.md](converter.md)
 - The time table: [timetable-format.md](timetable-format.md)
+- The Bluetooth link, step by step: [bluetooth.md](bluetooth.md)
 - The protocol: [protocol.md](protocol.md)
 - The companion app: [companion-app.md](companion-app.md)
 - The firmware: [firmware.md](firmware.md)

@@ -16,16 +16,16 @@ waits for the reader for as long as following is on.
 To end it, choose "Follow Audiobook" on the reader again, or just stop listening: ten minutes without news
 from the phone about this book, and the reader switches follow mode off by itself.
 
-> **Media to add [V1], video `media/demo-follow.gif`:** a normal session, the same clip as in the README.
+> **Media to add [V3], video `media/demo-follow.gif`:** a normal session, the same clip as in the README.
 
 ## The app screen
 
 The app has one screen. From top to bottom:
 
-> **Media to add [S2], screenshot `media/app-following.png`:** the upper half of the screen while following:
+> **Media to add [S4], screenshot `media/app-following.png`:** the upper half of the screen while following:
 > chip "Active", the Audiobook card with a book playing, the Reader card with "1 reader connected".
 
-> **Media to add [S3], screenshot `media/app-mark.png`:** the lower half: the card "Mark on the reader" with
+> **Media to add [S5], screenshot `media/app-mark.png`:** the lower half: the card "Mark on the reader" with
 > the five styles and the two lengths, and the card "How it works" with its three ticks.
 
 **Start following / Stop following.** The main switch. The chip next to the app name says "Active" or "Off".
@@ -76,11 +76,11 @@ The colored dots follow one rule: green is good, amber is waiting, gray is off.
 | Bar in the margin | A bar in the left margin next to the lines that hold the spoken text. Nothing is drawn into the text. |
 | None, only turn pages | No mark. The reader only turns the pages. |
 
-> **Media to add [P2], photos `media/mark-underline.jpg`, `media/mark-frame.jpg`, `media/mark-gray.jpg`,
-> `media/mark-bar.jpg`:** one close-up per style, always the same paragraph and the same sentence, so they
-> can be compared.
+> **Media to add [P4 to P7], photos `media/mark-underline.jpg`, `media/mark-frame.jpg`, `media/mark-gray.jpg`,
+> `media/mark-bar.jpg`:** one close-up per style (P4 line, P5 frame, P6 gray background, P7 bar in the
+> margin), always the same paragraph and the same sentence, so they can be compared.
 
-> **Media to add [V3], video `media/demo-mark-styles.gif`:** the phone and the reader in one picture; tap
+> **Media to add [V4], video `media/demo-mark-styles.gif`:** the phone and the reader in one picture; tap
 > through the styles in the app and show the reader change each time. About 30 seconds.
 
 **Length.** "Whole sentence" marks the sentence that is being spoken. "About six words" marks only the part
@@ -88,7 +88,7 @@ of the sentence the voice is in, and moves through the sentence. That place is a
 times for sentences, not for words, so the reader assumes the sentence is spoken evenly. Inside a long
 sentence the short mark can be a few words early or late. Short sentences are always marked whole.
 
-> **Media to add [P4], photo `media/mark-short.jpg`:** a long sentence with the short mark in its middle.
+> **Media to add [P8], photo `media/mark-short.jpg`:** a long sentence with the short mark in its middle.
 
 Some things are the same for every style:
 
@@ -144,7 +144,7 @@ Follow mode tells you what it does with short notes on the screen.
 | Following not possible | Bluetooth could not be started, or the book's time table could not be read. See [troubleshooting.md](troubleshooting.md#following-not-possible). |
 | Follow audiobook off | Follow mode has ended, by your choice or after ten minutes of silence. |
 
-> **Media to add [P6], photo `media/reader-notes.jpg`:** the reader with the note "Phone connected" (or
+> **Media to add [P3], photo `media/reader-notes.jpg`:** the reader with the note "Phone connected" (or
 > "Waiting for the phone") on a page.
 
 ## Things it does not do

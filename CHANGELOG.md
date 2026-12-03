@@ -22,6 +22,10 @@ All notable changes to this project. Dates are in YYYY-MM-DD.
   (`docs/architecture.md`, `docs/converter.md`, `docs/companion-app.md`, `docs/firmware.md`,
   `docs/development.md`). Places that still need a picture or a video are marked in the text and listed in
   `docs/media/README.md`.
+- `docs/bluetooth.md`: how the Bluetooth link works, explained without assuming knowledge of Bluetooth.
+  `docs/firmware.md` now lists how the fork differs from CrossPoint, file by file with line counts. The
+  pictures and videos the documentation waits for are numbered (V1 to V5, P1 to P11, S1 to S7) in the order
+  in which they are recorded.
 
 ### Changed
 

@@ -12,7 +12,7 @@ and the first one without a tick is where to look.
 If all three are ticked and the reader still does not follow, see
 [Connected, but nothing moves](#connected-but-nothing-moves).
 
-> **Media to add [S5], screenshot `media/app-waiting.png`:** the app with following on and no reader:
+> **Media to add [S3], screenshot `media/app-waiting.png`:** the app with following on and no reader:
 > Reader card "Waiting for the reader", third step not ticked. Shows what "look at the first open step" means.
 
 ## On the phone
@@ -130,7 +130,7 @@ reader to 1 page, or choose another mark style. On the X4 Pro with "Text Anti-Al
 firmware builds draw the gray as the screen's own gray instead of dots, which should not show the effect;
 this has not been confirmed on a device yet.
 
-> **Media to add [P7], photo `media/gray-ghosting.jpg`:** a close-up of the white letter shapes in the dot
+> **Media to add [P10], photo `media/gray-ghosting.jpg`:** a close-up of the white letter shapes in the dot
 > pattern, so readers recognise the effect. Optional.
 
 ### Follow mode switched itself off

@@ -5,7 +5,7 @@ Listen to an audiobook and read along on an e-ink reader. Your phone plays the a
 based on [CrossPoint](https://github.com/crosspoint-reader/crosspoint-reader), follows the voice: it turns to
 the right page by itself and marks the sentence that is being spoken. The reader plays no sound of its own.
 
-> **Media to add [V1], video `docs/media/demo-follow.gif`:** the reader next to the phone, the audiobook
+> **Media to add [V3], video `docs/media/demo-follow.gif`:** the reader next to the phone, the audiobook
 > audible, the mark moving from sentence to sentence and one page turning by itself. 20 to 30 seconds. This is
 > the first thing a visitor sees. Details for every picture and video are in
 > [docs/media/README.md](docs/media/README.md).
@@ -28,8 +28,8 @@ the right page by itself and marks the sentence that is being spoken. The reader
 - **Your reader stays your reader.** The firmware adds one menu entry, "Follow Audiobook", and changes nothing
   else. Going back to plain CrossPoint is one firmware update from the SD card.
 
-> **Media to add [P1], photo `docs/media/mark-styles.jpg`:** the four mark styles side by side (line, frame,
-> gray background, bar in the margin), each as a close-up of the same paragraph.
+> **Media to add [P4 to P7], picture `docs/media/mark-styles.jpg`:** the four mark styles side by side (line,
+> frame, gray background, bar in the margin), put together from the four close-ups P4 to P7.
 
 ## What you need
 
@@ -87,7 +87,7 @@ The full walk-through with every step is [docs/setup.md](docs/setup.md). In shor
 > **Media to add [V2], video `docs/media/demo-start.gif`:** steps 3 to 5 in one take, from "Start following"
 > in the app to the first marked sentence on the reader. About 40 seconds.
 
-> **Media to add [S2], screenshot `docs/media/app-following.png`:** the app while it follows: status
+> **Media to add [S4], screenshot `docs/media/app-following.png`:** the app while it follows: status
 > "Active", an audiobook playing, "1 reader connected", all three steps ticked.
 
 ## State of the project
@@ -126,9 +126,10 @@ For understanding and changing it:
 | [docs/architecture.md](docs/architecture.md) | The parts, the data that flows between them, and the reasons for the design. |
 | [docs/converter.md](docs/converter.md) | How the converter reads a readaloud EPUB and builds the reader edition. |
 | [docs/timetable-format.md](docs/timetable-format.md) | The binary time table inside the book, byte by byte. |
+| [docs/bluetooth.md](docs/bluetooth.md) | How the Bluetooth link works, explained from the ground up: finding each other, connecting, what is sent, what happens when the link breaks. |
 | [docs/protocol.md](docs/protocol.md) | The 16 bytes the phone sends, and how the reader uses them. |
 | [docs/companion-app.md](docs/companion-app.md) | How the Android app reads Storyteller and talks Bluetooth LE. |
-| [docs/firmware.md](docs/firmware.md) | Follow mode inside the CrossPoint fork: radio, timing, page finding, drawing the mark. |
+| [docs/firmware.md](docs/firmware.md) | How the fork differs from CrossPoint, file by file, and how follow mode works inside: radio, timing, page finding, drawing the mark. |
 | [docs/development.md](docs/development.md) | Building and testing every part, CI, the privacy check. |
 | [docs/media/README.md](docs/media/README.md) | The list of pictures and videos this documentation still needs. |
 | [CHANGELOG.md](CHANGELOG.md) | What changed. |
@@ -145,7 +146,8 @@ scripts/      privacy check for commits and pushes
 ```
 
 The firmware is a fork of CrossPoint and lives in its own repository, because it carries CrossPoint's
-history and licenses. [docs/firmware.md](docs/firmware.md) describes what the fork adds.
+history and licenses. It changes 20 of CrossPoint's roughly 1,200 files and adds about 1,600 lines;
+[docs/firmware.md](docs/firmware.md#how-the-fork-differs-from-crosspoint) lists every one of them.
 
 ## Privacy
 
