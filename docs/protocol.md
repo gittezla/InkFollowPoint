@@ -52,6 +52,8 @@ last `/`.
   evenly), half a second ahead of the voice, and shows the page that holds that visible text offset
   (see [timetable-format.md](timetable-format.md)), also across chapters. A sentence that runs over a page
   break therefore turns the page when the voice gets there. Steps back of a few words turn no page.
+- The spoken sentence is underlined on the page. A sentence change on the same page repaints that page, at
+  most once a second; pages with pictures get no line, because their repaint is too slow for every sentence.
 - While the link is down, or when no message has come for 20 seconds, the reader treats playback as paused:
   it does not turn pages from its own clock.
 - Without a message about the open book for 10 minutes the reader switches follow mode off. While this book

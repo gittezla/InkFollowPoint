@@ -27,6 +27,8 @@ All notable changes to this project. Dates are in YYYY-MM-DD.
 - Companion app 0.2.0: the single screen is now an overview. A status chip, a card for the audiobook (book,
   audio file, position with a progress bar, speed), a card for the reader (connection, last message, messages
   sent, book id) and the three steps, ticked off as they are done. Follows the system's light and dark mode.
+- Firmware (separate repository): first device test of page following passed; the spoken sentence is now
+  underlined (not yet tested on a device). No change to the converter, the app or the formats.
 - Protocol notes: the reader trusts "playing" only while the 5 second messages keep coming, and estimates the
   place inside the sentence so that pages turn where the voice is.
 - `inkfollowpoint-convert` 0.2.0 writes time table format version 2: every sentence also carries its

@@ -5,9 +5,9 @@ Read along with an audiobook on an e-ink reader. Your phone plays the audiobook 
 [CrossPoint](https://github.com/crosspoint-reader/crosspoint-reader) based firmware follows along: it turns
 to the right page and underlines the sentence that is being spoken. The reader has no audio of its own.
 
-> **Status: early work in progress.** The converter works. The companion app and the first firmware stage
-> (page following) are written and build, but have not been tested on a device yet. Nothing here is ready
-> for everyday use.
+> **Status: early work in progress.** The converter, the companion app and page following have had a first
+> successful test on an Xteink X4 Pro. Underlining the spoken sentence is written and builds, but has not been
+> tested on a device yet. Nothing here is ready for everyday use.
 
 ## How it works
 
@@ -29,8 +29,8 @@ inkfollowpoint-convert                           ▼
    look up "which sentence is spoken at minute 12:34 of audio file 3" with very little memory.
 3. The companion app reads the playback position of the Storyteller app on Android and sends it
    to the reader over Bluetooth LE ([protocol](docs/protocol.md)).
-4. The firmware (a fork of CrossPoint) finds the sentence in the time table and turns to its page.
-   Underlining the sentence is the next stage.
+4. The firmware (a fork of CrossPoint) finds the sentence in the time table, turns to its page and
+   underlines the sentence.
 
 ## Components
 
@@ -39,8 +39,8 @@ inkfollowpoint-convert                           ▼
 | `inkfollowpoint-convert` | [convert/](convert/) | 0.2.1, works on Storyteller 2.14 readaloud EPUBs |
 | Time table format | [docs/timetable-format.md](docs/timetable-format.md) | version 2 |
 | Phone to reader protocol | [docs/protocol.md](docs/protocol.md) | version 1 |
-| Companion app for Android | [companion/](companion/) | 0.2.0, builds in CI, untested with a reader |
-| Reader firmware (CrossPoint fork) | separate repository | stage 1 (page following) builds, untested |
+| Companion app for Android | [companion/](companion/) | 0.2.0, first test with a reader passed |
+| Reader firmware (CrossPoint fork) | separate repository | page following: first device test passed; underlining: builds, untested |
 
 ## inkfollowpoint-convert
 
