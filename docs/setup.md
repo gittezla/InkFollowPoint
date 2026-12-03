@@ -19,8 +19,9 @@ and, whenever you want, [the way back to plain CrossPoint](#going-back-to-plain-
 
 ## 1. Check what you have
 
-- An **Xteink X4 Pro** that runs CrossPoint. If yours still runs the firmware it came with, install
-  CrossPoint first, as the CrossPoint project describes. A card reader for the computer helps.
+- An **Xteink X4 Pro** that runs CrossPoint. If yours still runs the firmware it came with, read
+  [Coming from the original firmware](#coming-from-the-original-firmware) first. A card reader for the
+  computer helps.
 - A phone with **Android 12 or newer**.
 - A running **Storyteller server** and the **Storyteller app** on the phone, with at least one book that
   Storyteller has aligned ("synced"). How to set Storyteller up is in the
@@ -57,7 +58,30 @@ Then:
 > **Media to add [V5], video `media/demo-firmware-update.gif`:** choosing the file, the confirmation, the
 > progress and the restart. About 30 seconds, cut where it only waits.
 
-Good to know before you start:
+### Coming from the original firmware
+
+InkFollowPoint is a CrossPoint build: the same kind of file, installed the same way. In principle, every way
+that brings CrossPoint onto a reader works for it too. The recommended way is still two steps:
+
+1. Install the official CrossPoint, the way the
+   [CrossPoint project](https://github.com/crosspoint-reader/crosspoint-reader) describes for your device.
+   Readers from third-party shops can be locked against flashing over USB; for those the CrossPoint project
+   offers its own ways, among them a tool that serves its official builds through the reader's update
+   channel.
+2. From the running CrossPoint, install InkFollowPoint from the SD card as described above.
+
+The reasons:
+
+- It is the only way that has been tested. Installing InkFollowPoint straight from the original firmware has
+  not been tried.
+- On a locked reader, the step away from the original firmware is the one with the least room for mistakes.
+  The CrossPoint project warns that other firmware on such a device can leave it without a way back. Take
+  that step with the official build.
+- Afterwards you know that CrossPoint runs on your reader, and you have its file on the card as the way
+  back.
+
+### Good to know before you start
+
 
 - The firmware is built for the X4 Pro only. The reader refuses a file for another device ("Firmware is for
   a different device").
