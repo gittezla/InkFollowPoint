@@ -122,7 +122,10 @@ The reader is a microcontroller with little memory. The time table is built for 
 - strings (ids, file names) in a separate area that the lookup never touches
 
 The firmware keeps the whole table in memory while follow mode is on: 43 KB for the three-hour test book,
-about 15 KB per hour of audio. How long a book can be before that gets tight has not been tried.
+about 15 KB per hour of audio. A book of 50 hours comes to 0.9 MB, one of 100 hours to 1.7 MB. The X4 Pro
+has 8 MB of extra memory (PSRAM) that such a block goes into, so this was left as it is; the alternative,
+keeping only the header in memory and searching the file on the card, would matter on a device without
+that memory. A table above 4 MB is refused.
 
 It lives in `META-INF/`, where EPUB allows extra files, so the book stays a valid EPUB for every other
 reader. Format: [timetable-format.md](timetable-format.md).
@@ -177,7 +180,8 @@ was the simplest thing that could work, and on the X4 Pro it works well enough t
 | A message is lost | The next heartbeat corrects the reader within five seconds. |
 | The phone goes out of range | After 20 seconds the reader treats playback as paused and searches for the phone again. After 10 minutes it switches follow mode off. |
 | The player is closed while playing | The companion app sends the last state once more as "paused". |
-| The phone plays another book | The reader shows a note and does nothing. |
+| The phone plays another book | The reader shows a note, lets go of that phone after three seconds and looks for another one. |
+| The voice is about to reach the next chapter | Nothing to wait for: the reader laid out the chapter's first pages while the current one was read. |
 | The time table does not fit the text | The reader finds no page for the offset, tries a chapter reload at most every 3 seconds, and otherwise stays where it is. |
 | The reader has too little memory for Bluetooth | Follow mode refuses to start and says so. |
 | The reader goes to sleep | Follow mode ends first and releases the radio. It is off after waking up. |
@@ -187,7 +191,7 @@ was the simplest thing that could work, and on the X4 Pro it works well enough t
 | | |
 | --- | --- |
 | Book size | The audio is gone; the time table adds about 36 bytes per sentence. |
-| Reader memory | The Bluetooth stack (about 50 KB of heap) only while follow mode is on, plus the time table in RAM (43 KB for a three-hour book). |
+| Reader memory | The Bluetooth stack (about 50 KB of heap) only while follow mode is on, plus the time table in RAM (43 KB for a three-hour book, about 15 KB per hour). |
 | Radio | A slow connection (100 to 200 ms interval, the reader may skip events), a few messages a minute. |
 | Phone | One foreground service with a one-second timer, low-power advertising, no wake locks of its own. |
 

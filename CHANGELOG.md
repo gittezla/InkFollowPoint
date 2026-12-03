@@ -24,7 +24,7 @@ All notable changes to this project. Dates are in YYYY-MM-DD.
   `docs/media/README.md`.
 - `docs/bluetooth.md`: how the Bluetooth link works, explained without assuming knowledge of Bluetooth.
   `docs/firmware.md` now lists how the fork differs from CrossPoint, file by file with line counts. The
-  pictures and videos the documentation waits for are numbered (V1 to V5, P1 to P11, S1 to S7). V1
+  pictures and videos the documentation waits for are numbered (V1 to V5, P1 to P11, S1 to S8). V1
   is the presentation video at the top of the README; photos and screenshots are numbered in the order in
   which they are recorded.
 - The README is now the whole explanation on one page: setting up, using it, how the Bluetooth link
@@ -52,6 +52,25 @@ All notable changes to this project. Dates are in YYYY-MM-DD.
 - Companion app 0.4.0: buttons to jump 15 seconds back and forward (across audio files where the player
   allows it) next to play and pause, a button that opens Storyteller, and the mark styles in a new order
   (line, frame, gray background, bar in the margin, none).
+- Companion app 0.5.0: a timing slider that moves the mark up to two seconds earlier or later (the app
+  sends a shifted position, the protocol is unchanged); three buttons in the notification (15 seconds back,
+  play or pause, stop following); a Quick Settings tile that switches following on and off; a sleep timer
+  that pauses the audiobook after 15 to 60 minutes or at the end of the audio file that is playing. Built
+  and unit-tested, not yet tried on a phone.
+- Firmware (separate repository), built and not yet tested on a device:
+  - The reader lays out the first pages of the next chapter while the current one is read, so the change of
+    chapter does not wait for the layout.
+  - A connected phone that plays another book is dropped after three seconds and the reader looks for
+    another phone; with one phone around it returns to it and tries again at most once a minute.
+  - The online update is no longer offered in the settings: it pointed at CrossPoint's releases and would
+    have replaced InkFollowPoint. Updates come from the SD card.
+  - A new host test feeds the time table reader and the message decoder damaged input (every truncation,
+    fields out of range, random changes) under the address and undefined-behaviour sanitizers.
+  - Time tables above 4 MB are refused. Measured: a table needs about 15 KB per hour of audio, 0.9 MB for
+    50 hours, which the X4 Pro's 8 MB of extra memory holds easily; the table therefore stays in memory.
+  - Figures for sizing are written to the serial log: the size of the table, free memory when follow mode
+    starts and when Bluetooth is up, the unused part of the Bluetooth task's stack, and the battery level
+    at the start and the end of a session.
 - Firmware (separate repository): mark styles tested on a device. On the X4 Pro the gray background is now
   the panel's own gray instead of a dot pattern, which showed letters of the previous page in white (the new
   gray is not yet tested on a device).

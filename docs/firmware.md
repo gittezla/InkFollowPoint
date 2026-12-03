@@ -16,50 +16,64 @@ in [timetable-format.md](timetable-format.md) and [protocol.md](protocol.md).
 
 ## How the fork differs from CrossPoint
 
-In one sentence: the fork is CrossPoint 2.1.0-rc plus follow mode, and nothing else.
+In one sentence: the fork is CrossPoint 2.1.0-rc plus follow mode, without the menu entry for the online
+update, and nothing else.
 
 **The numbers.** Compared with the CrossPoint commit it is based on (`a2b0d48`), the fork
 
-- touches 20 of about 1,200 files
-- adds 1,586 lines and removes 25
-- of these, 1,046 lines are in 9 new files, and 540 lines are additions to 11 existing files
-- CrossPoint's own code in `src/` and `lib/` is about 247,000 lines of C and C++, so the fork is well under
-  one percent of it
+- touches 26 of about 1,200 files
+- adds 2,396 lines and removes 25
+- of these, 1,768 lines are in 14 new files, and 628 lines are additions to 12 existing files
+- a third of the added lines, 810, are tests that run on a computer and never reach the reader
+- CrossPoint's own code in `src/` and `lib/` is about 247,000 lines of C and C++, so what the fork adds to
+  the firmware itself is well under one percent of it
 
 **Line by line.** Every file the fork touches:
 
 | File | New or changed | Lines added / removed | What |
 | --- | --- | --- | --- |
-| `lib/FollowAlong/src/FollowLink.cpp` | new | 285 / 0 | The Bluetooth link to the phone |
-| `lib/FollowAlong/include/FollowLink.h` | new | 92 / 0 | |
+| `lib/FollowAlong/src/FollowLink.cpp` | new | 286 / 0 | The Bluetooth link to the phone |
+| `lib/FollowAlong/include/FollowLink.h` | new | 74 / 0 | |
+| `lib/FollowAlong/src/FollowState.cpp` | new | 42 / 0 | Decoding the phone's 16-byte message |
+| `lib/FollowAlong/include/FollowState.h` | new | 33 / 0 | |
 | `lib/FollowAlong/src/FollowTimeTable.cpp` | new | 128 / 0 | Reading and searching the time table |
-| `lib/FollowAlong/include/FollowTimeTable.h` | new | 67 / 0 | |
+| `lib/FollowAlong/include/FollowTimeTable.h` | new | 72 / 0 | |
 | `lib/FollowAlong/library.json` | new | 11 / 0 | Declares the library to the build |
-| `src/activities/reader/FollowMode.cpp` | new | 179 / 0 | Follow mode for one open book |
-| `src/activities/reader/FollowMode.h` | new | 68 / 0 | |
+| `src/activities/reader/FollowMode.cpp` | new | 235 / 0 | Follow mode for one open book |
+| `src/activities/reader/FollowMode.h` | new | 79 / 0 | |
 | `test/follow_offsets/FollowOffsetsTest.cpp` | new | 165 / 0 | Host test against the converter |
 | `test/follow_offsets/CMakeLists.txt` | new | 51 / 0 | |
-| `src/activities/reader/EpubReaderActivity.cpp` | changed | 372 / 17 | The reader screen: asking follow mode, turning to the page, drawing the mark, stopping before sleep and Wi-Fi |
-| `src/activities/reader/EpubReaderActivity.h` | changed | 42 / 0 | |
+| `test/follow_table/FollowTableTest.cpp` | new | 556 / 0 | Host test: time table and message, also with broken input |
+| `test/follow_table/CMakeLists.txt` | new | 31 / 0 | |
+| `test/follow_table/stubs/Logging.h` | new | 5 / 0 | Empty log macros for the host test |
+| `src/activities/reader/EpubReaderActivity.cpp` | changed | 449 / 17 | The reader screen: asking follow mode, turning to the page, drawing the mark, laying out the next chapter ahead, stopping before sleep and Wi-Fi |
+| `src/activities/reader/EpubReaderActivity.h` | changed | 48 / 0 | |
 | `src/activities/reader/EpubReaderMenuActivity.cpp` | changed | 20 / 3 | The menu entry "Follow Audiobook" |
 | `src/activities/reader/EpubReaderMenuActivity.h` | changed | 11 / 3 | |
+| `src/activities/settings/SettingsActivity.cpp` | changed | 4 / 0 | Leaves the online update out of the settings |
 | `lib/GfxRenderer/GfxRenderer.cpp` | changed | 38 / 0 | One new drawing function for the gray mark |
 | `lib/GfxRenderer/GfxRenderer.h` | changed | 6 / 0 | |
 | `src/main.cpp` | changed | 31 / 2 | Keeps page turner, Wi-Fi, sleep and CPU scaling off the radio while follow mode has it |
 | `lib/I18n/translations/english.yaml` | changed | 8 / 0 | Seven new texts |
 | `lib/I18n/translations/german.yaml` | changed | 8 / 0 | The same in German |
 | `platformio.ini` | changed | 3 / 0 | The build flag, in the three X4 Pro environments |
-| `test/CMakeLists.txt` | changed | 1 / 0 | Registers the host test |
+| `test/CMakeLists.txt` | changed | 2 / 0 | Registers the two host tests |
 
 **How it is kept apart.** Everything the fork adds is inside `#if INKFOLLOWPOINT`. Only the X4 Pro
 environments set `INKFOLLOWPOINT=1`; for every other device, and without the flag, the source builds plain
 CrossPoint. The 25 removed lines are lines that had to change shape, for example function signatures that
 got a parameter.
 
+**The one thing the fork takes away.** CrossPoint's settings have an entry "Check for Updates" that
+downloads and installs CrossPoint's newest release. In this fork that would replace InkFollowPoint with
+plain CrossPoint without saying so. The entry is therefore left out (four lines in `SettingsActivity.cpp`);
+the update code itself is untouched and unused. Updates, and the way back to CrossPoint, go through the SD
+card.
+
 **What the fork does not touch.**
 
-- The start of the firmware, the partition layout and both update paths (SD card and online). That is why
-  going back to CrossPoint works the same way as getting here.
+- The start of the firmware, the partition layout and the update from the SD card. That is why going back
+  to CrossPoint works the same way as getting here.
 - Settings and their file, the book cache, reading positions, and every file format on the SD card. Follow
   mode keeps no setting and writes no file of its own; a reader that goes back to CrossPoint finds
   everything as it was.
@@ -76,8 +90,7 @@ got a parameter.
 - While follow mode is off, the reader behaves like CrossPoint. The added code does nothing until follow
   mode is switched on, apart from checking, when a book is opened, whether it has a time table.
 - The firmware version the reader shows carries `ifp`.
-- The online update in the settings still points at CrossPoint's releases. Installing one replaces
-  InkFollowPoint with plain CrossPoint. That is a second way back, and a reason not to tap it by accident.
+- The settings have no "Check for Updates". "SD Card Firmware Update" is where it was.
 
 **Device.** Xteink X4 Pro (ESP32-S3 with PSRAM, SSD1677 e-ink controller).
 
@@ -86,14 +99,17 @@ got a parameter.
 | File | Content |
 | --- | --- |
 | `lib/FollowAlong/include/FollowTimeTable.h`, `src/FollowTimeTable.cpp` | Reads and searches the time table. No dependencies on the rest of the firmware. |
+| `lib/FollowAlong/include/FollowState.h`, `src/FollowState.cpp` | The phone's message: the 16 bytes decoded into a playback state. No dependencies either, so both can be tested on a computer. |
 | `lib/FollowAlong/include/FollowLink.h`, `src/FollowLink.cpp` | The Bluetooth side: a worker task that scans, connects, subscribes and hands messages over. |
 | `src/activities/reader/FollowMode.h`, `FollowMode.cpp` | Follow mode for one open book: glues time table and link together and answers "where is the voice now". |
-| `src/activities/reader/EpubReaderActivity.cpp`, `.h` | The reader screen: asks follow mode several times a second, turns to the page, draws the mark. |
+| `src/activities/reader/EpubReaderActivity.cpp`, `.h` | The reader screen: asks follow mode several times a second, turns to the page, draws the mark, lays out the next chapter ahead. |
 | `src/activities/reader/EpubReaderMenuActivity.cpp`, `.h` | The menu entry "Follow Audiobook" with its on/off state. |
+| `src/activities/settings/SettingsActivity.cpp` | The settings without "Check for Updates". |
 | `lib/GfxRenderer/GfxRenderer.cpp`, `.h` | One new function that writes part of the page into the panel's gray planes (for the gray mark). |
 | `src/main.cpp` | Keeps the page turner, Wi-Fi, sleep and CPU scaling away from the radio while follow mode owns it. |
 | `lib/I18n/translations/english.yaml`, `german.yaml` | The texts of the menu entry and the notes. |
 | `test/follow_offsets/` | Host test: CrossPoint's chapter parser against the converter's golden chapter. |
+| `test/follow_table/` | Host test: the time table reader and the message decoder, with valid and with broken input. |
 
 ## Lifecycle
 
@@ -101,7 +117,7 @@ got a parameter.
 menu "Follow Audiobook"
    │  refuse if the page turner wants the radio, or the last session is still closing
    ▼
-load META-INF/inkfollowpoint.ifp into memory, check every offset once
+load META-INF/inkfollowpoint.ifp into memory (at most 4 MB), check every offset once
 map each chapter of the table to its place in the book's spine
 start the link task ──► note "Waiting for the phone"
    │
@@ -128,7 +144,20 @@ rejected as a whole.
 binary-search its run of sentences for the last one that starts at or before the position. Before the first
 sentence of a track the answer is "none".
 
-A three-hour book needs about 43 KB for the table.
+**How much memory.** The table is held in memory as a whole while follow mode is on. Counted on converted
+books, it needs about 36 bytes per sentence, or 15 KB per hour of audio:
+
+| Audiobook | Time table |
+| --- | --- |
+| 3 hours | about 43 KB |
+| 50 hours | about 0.9 MB |
+| 100 hours | about 1.7 MB |
+| 200 hours | about 3.5 MB |
+
+The X4 Pro has 8 MB of PSRAM, and the buffer is taken from there, so even very long books fit. The firmware
+refuses tables above 4 MB (`MAX_TABLE_BYTES`) before reading them and says "Following not possible". Reading
+the table piece by piece from the card was considered and not built: with these numbers it would only help a
+device without PSRAM, and it would put a card access into every lookup.
 
 ## The radio
 
@@ -147,6 +176,13 @@ explained, is in [bluetooth.md](bluetooth.md).
 - **Finding the phone.** Passive scan in slices of one second for the InkFollowPoint service UUID, which is
   in the advertisement itself. The first connectable advertiser wins. No scan results are stored, so a room
   full of Bluetooth devices costs no memory. Between unsuccessful slices the task pauses two seconds.
+- **The wrong phone.** Two phones in one room may both run the companion app, and the first advertiser may
+  be the one that plays another book. When the connected phone has reported another book for three seconds,
+  follow mode calls `Link::tryAnother()`: the task disconnects and scans again, and for eight seconds the
+  scan passes over the address it just left. A second phone is found in that time; with only one phone
+  around, the same one is taken again after the eight seconds, and it is not dropped again for a minute. A
+  phone that has sent nothing yet (the app sends nothing while no book is loaded) is never dropped. The note
+  "Phone connected" after such a change appears only once the right book is heard.
 - **The connection.** Connect (3 s timeout), find service and characteristic, subscribe, read the
   characteristic once so the first state is there at once. Connection interval 100 to 200 ms, the reader may
   skip up to four connection events, supervision timeout 6 s: a slow, cheap link, because only a few messages
@@ -171,7 +207,8 @@ steps, in order:
 2. **New message?** Take it. A message about the open book restarts the silence timer.
 3. **Silence.** Ten minutes without a message about this book: follow mode ends.
 4. **Wrong book.** If the phone's book id is not the table's, show "Phone plays another book" once and
-   answer "unknown".
+   answer "unknown". After three seconds of that, ask the link to try another phone (see "The wrong phone"
+   above).
 5. **Can the position be trusted?** While the message says "playing", the reader only advances if the link
    is up and the last message is younger than 20 seconds. Otherwise it answers "unknown" and the page stands.
 6. **Where is playback now?** Paused: the reported position. Playing: the reported position, plus the time
@@ -208,6 +245,32 @@ stores reading positions. Follow mode uses the same functions as CrossPoint's pr
   leaves it alone until the voice leaves the remembered page.
 
 `followJump()` never waits. If the render task is busy, it returns and the next poll tries again.
+
+## The next chapter, ahead of time
+
+CrossPoint lays a chapter out when it is opened for the first time and keeps the result on the card. For a
+listener that would mean a wait at every chapter change, with the voice already in the new chapter. So the
+reader does part of that work early.
+
+- **Which chapter.** Once per chapter, `FollowMode::poll()` walks the time table forward from the sentence
+  being spoken to the first sentence of another chapter. That is the chapter the voice reaches next, which
+  is not always the next file of the book: chapters without narration are skipped.
+- **When.** `EpubReaderActivity::followPrepareTick()` runs from the reader's loop when nothing else is to do,
+  and only in the 400 ms after a render of the page being followed. The mark moves at most once a second,
+  so the reader has just been drawn and has time. It does nothing while a button is held, a menu is open,
+  the chapter on screen is still being laid out, the page turner holds memory, or the heap is below the
+  limits CrossPoint uses for its own background layout.
+- **How much.** One bounded piece of work: up to 6 pages or 700 ms, whichever comes first, with CrossPoint's
+  own layout code and a section object that exists only for this call. When it is destroyed, CrossPoint
+  writes what was laid out to the card as a partial section file, the same kind it writes when the listener
+  leaves a chapter while it is being laid out.
+- **How often.** Once per chapter if at least 2 pages came out of it, otherwise a second try after the next
+  render, and then no more. A chapter that is already on the card costs one look at its file.
+- **What it buys.** At the chapter change the reader finds the first pages laid out, shows the page with the
+  voice at once and lays out the rest in the background, as it does for every partial chapter.
+
+The price is a mark that can stand still for up to about a second, once per chapter. Built and not yet
+measured on a device.
 
 ## Drawing the mark
 
@@ -283,6 +346,26 @@ All in one place. They are plain constants in the code; none is a setting.
 | `CONNECT_TIMEOUT_MS` | 3 s | Longest wait for a connection. |
 | `RELEASE_WAIT_MS` | 10 s | Longest wait for NimBLE to confirm a disconnect. |
 | `QUICK_STOP_MS` / `FULL_STOP_MS` | 300 ms / 15 s | How long the reader waits for the radio when follow mode ends while reading / before sleep and Wi-Fi. |
+| `HOP_AFTER_MS` | 3 s | A connected phone that plays another book is dropped after this long. |
+| `AVOID_MS` | 8 s | The scan passes over the phone it just dropped for this long. |
+| `HOP_AGAIN_MS` | 1 min | Shortest time between two such drops while the right book is not heard. |
+| `MAX_TABLE_BYTES` | 4 MB | Largest time table that is read. |
+| `PREPARE_PAGES` / `PREPARE_BUDGET_MS` | 6 / 700 ms | How much of the next chapter is laid out ahead in one go. |
+| `AFTER_RENDER_MS` | 400 ms | Laying out ahead starts only this soon after a render. |
+
+## Measuring on the device
+
+Three figures were chosen from CrossPoint's numbers or by estimate and are not measured yet: the stack of
+the link task, the memory Bluetooth takes, and the battery follow mode costs. The firmware writes them to
+its log, which is on the USB serial port (115200 baud) and nowhere else:
+
+| Log line | Says |
+| --- | --- |
+| `Follow mode on: table … bytes, … sentences; RAM free … internal, … PSRAM; battery …%` | The size of this book's table and the memory before Bluetooth starts. |
+| `Bluetooth up: internal RAM … -> … free, largest block …` | What starting the Bluetooth stack took from the internal heap. |
+| `Next chapter (spine …) laid out ahead: … pages in … ms` | What one preparation did and how long the reader was busy with it. |
+| `Follow mode ran … min; battery …% -> …%` | Battery over one session. Only meaningful for sessions of an hour or more, and without charging. |
+| `Bluetooth released; … of 8192 bytes of the link task's stack were never used` | The stack's reserve. A small number here means the stack must grow. |
 
 ## Tests
 
@@ -290,6 +373,15 @@ All in one place. They are plain constants in the code; none is a setting.
   parser over the converter's golden chapter and compares the visible text offset of every sentence with the
   numbers the converter computed. If a rebase onto a newer CrossPoint changes how the parser counts, this
   test fails before a book does.
+- **Host test `FollowTableTest`** (`test/follow_table/`). The two parsers that read data from outside, built
+  with the address and undefined-behaviour sanitizers so a read past the end of a buffer stops the test.
+  - The time table: a valid table is read and searched; then the same table is rejected when it is empty,
+    cut off at every possible length, of another format version, or when its sections, strings, tracks or
+    sentences point outside the file. A last test flips random bytes 20,000 times and searches every table
+    that is still accepted.
+  - The message: the example from [protocol.md](protocol.md) decodes to the documented values; short
+    messages and other versions are rejected and leave the last state alone; 200,000 random messages are
+    decoded without a fault.
 - **The converter's `lookup`** is the reference for `TimeTable::find()`.
 - **On the device.** Everything that involves the radio and the screen is tested by hand on an X4 Pro. What
   was tested with which build is noted in the [changelog](../CHANGELOG.md) and in the state table of the
@@ -307,12 +399,13 @@ CROSSPOINT_RC_HASH=ifp-a2b0d48 pio run -e x4pro-gh_release_rc
 `CROSSPOINT_RC_HASH` ends up in the version the reader shows; `ifp-` plus the CrossPoint commit the fork is
 based on makes a build recognisable.
 
-The host test:
+The host tests:
 
 ```sh
 cmake -S test -B build/test -G Ninja -DCMAKE_BUILD_TYPE=Release
-cmake --build build/test --target FollowOffsetsTest
+cmake --build build/test --target FollowOffsetsTest FollowTableTest
 build/test/follow_offsets/FollowOffsetsTest
+build/test/follow_table/FollowTableTest
 ```
 
 Install the result from the SD card as described in [setup.md](setup.md#2-put-the-firmware-on-the-reader).

@@ -8,8 +8,8 @@ works.
 | Part | Folder | Tools | Tests |
 | --- | --- | --- | --- |
 | Converter | `convert/` | Python 3.10 or newer, standard library only | `unittest`, 15 tests |
-| Companion app | `companion/` | JDK 17, Gradle 8.11, Android SDK 35 | JUnit tests for the protocol and the jump planning, Android lint |
-| Firmware | separate repository | PlatformIO; CMake and Ninja for the host test | one host test, device tests by hand |
+| Companion app | `companion/` | JDK 17, Gradle 8.11, Android SDK 35 | JUnit tests for the protocol, the jump planning, the timing shift and the sleep timer; Android lint |
+| Firmware | separate repository | PlatformIO; CMake and Ninja for the host tests | two host tests (text counting; time table and message decoding with damaged input), device tests by hand |
 | Documentation | `docs/`, the READMEs | a text editor | relative links are checked by hand |
 
 ## Converter
@@ -57,8 +57,8 @@ How the app works: [companion-app.md](companion-app.md).
 
 ## Firmware
 
-Building, the host test and the list of changed files are in [firmware.md](firmware.md). The firmware
-repository has its own CI that runs the host test and builds the X4 Pro firmware.
+Building, the host tests and the list of changed files are in [firmware.md](firmware.md). The firmware
+repository has its own CI that runs the host tests and builds the X4 Pro firmware.
 
 ## CI in this repository
 
@@ -74,10 +74,10 @@ is only done when the other sides and the documents have followed.
 
 | If you change | Also change | Guarded by |
 | --- | --- | --- |
-| The time table layout | `timetable.py`, `FollowTimeTable.cpp`, [timetable-format.md](timetable-format.md), and raise the format version (readers refuse other versions) | converter tests |
+| The time table layout | `timetable.py`, `FollowTimeTable.cpp`, the table built in the firmware's `FollowTableTest`, [timetable-format.md](timetable-format.md), and raise the format version (readers refuse other versions) | converter tests, `FollowTableTest` |
 | How visible text is counted | `epub.py` (`visible_text_ranges`), `tests/golden.py`, the firmware's copy of the golden chapter | `tests/golden.py` here, `FollowOffsetsMatchConverter` in the firmware |
 | The book id or the track key | `timetable.py`, `Protocol.kt`, [timetable-format.md](timetable-format.md#identifiers) | the check values in [protocol.md](protocol.md#check-values), tested in the converter and the app |
-| The message layout | `Protocol.kt`, `FollowLink.cpp` (`decodeState`), [protocol.md](protocol.md), and raise the protocol version if old readers would misread it | `ProtocolTest` |
+| The message layout | `Protocol.kt`, `FollowState.cpp` (`decodeState`), [protocol.md](protocol.md), and raise the protocol version if old readers would misread it | `ProtocolTest` in the app, `FollowTableTest` in the firmware, both with the check value from protocol.md |
 | A mark style | `MarkSettings.kt`, the layout and strings of the app, `follow::MarkStyle` and `drawFollowMark()` in the firmware, [protocol.md](protocol.md#mark-style-and-length), [usage.md](usage.md#mark-styles) | by hand |
 | A timing constant in the firmware | the table in [firmware.md](firmware.md#timing-constants) and, where it is promised to the phone side, [protocol.md](protocol.md#how-the-reader-uses-it) | by hand |
 | CrossPoint's version under the fork | run the host test; if counting changed, converter and books follow | `FollowOffsetsMatchConverter` |

@@ -5,7 +5,8 @@ deliberately been left open. [Privacy](bluetooth.md#privacy) says what is sent; 
 else can do with it.
 
 This is a review of the project's own code by reading it, not an independent audit. None of the attacks
-below has been tried in practice.
+below has been tried in practice. One part is tested: the two places where the reader takes in bytes that
+someone else made are run against damaged input on a computer (see below).
 
 ## The short version
 
@@ -30,7 +31,17 @@ below has been tried in practice.
   not exist is ignored. An unknown mark style is drawn as the line under the text.
 - **The time table is checked before use.** Every section, index and string of the file is checked against
   its size once; a table that fails is rejected as a whole and follow mode does not start.
+- **Both readers of foreign bytes are tested with damaged input.** A test in the firmware repository feeds
+  the time table reader every truncated version of a valid table, fields set to values that like to break
+  bounds checks, and 20,000 random changes, and does every lookup on each table that is still accepted. It
+  feeds the message decoder short messages, other versions and 200,000 random messages. The test runs with
+  the compiler's address and undefined-behaviour checks, which stop at the first read outside the data. It
+  covers these two functions, not the Bluetooth software underneath.
+- **No online update.** The fork leaves out CrossPoint's menu entry for the online update. The firmware on
+  the reader changes only when you choose a file on the SD card.
 - **The app has no internet permission**, no account, and its background service is not open to other apps.
+  The service of its Quick Settings tile can be bound by Android alone, and the buttons of its notification
+  address the app's own service by name.
 - **Nothing is stored about the other side.** No keys, no addresses, no list of devices: there is nothing to
   steal and nothing that goes stale.
 
@@ -41,7 +52,7 @@ below has been tried in practice.
 | No encryption, no pairing | Read the book number, the position, the speed and the mark style. Any device may connect to the phone and ask for the value. | Certain to work, little harm |
 | The book number is a checksum of the title | Guess the book: compute the number for a list of titles and compare. | Easy for well-known titles |
 | A fixed service UUID in the advertisement | See that this phone runs InkFollowPoint, and recognise it again by book number and position, although Android changes the radio address regularly. | The most realistic weakness |
-| The reader takes the first phone it finds | Pretend to be the phone while the reader is searching: make it turn to other pages, change the mark, keep it awake. | A nuisance; needs intent and nearness |
+| The reader takes the first phone it finds that plays its book | Pretend to be the phone while the reader is searching: make it turn to other pages, change the mark, keep it awake. | A nuisance; needs intent and nearness |
 | Messages are not signed | Inject messages into a running connection. | Possible in theory, needs special radio equipment |
 | The phone advertises until you stop it | Find a phone on which "Stop following" was forgotten. | A matter of habit |
 
@@ -72,8 +83,11 @@ number, which it can read from your real phone or compute from the title, it can
 - keep the reader awake by sending messages, which costs battery
 - keep the reader busy, so that it does not connect to your phone
 
-With a wrong book number the reader only shows "Phone plays another book" and switches follow mode off
-after ten minutes.
+With a wrong book number the reader shows "Phone plays another book", lets go of the device after three
+seconds and looks for another phone. It returns to such a device at most once a minute, and only when it
+finds no other, so a device with the wrong number cannot keep the reader away from your phone. With the
+right number it can. Without any message about the open book, follow mode switches itself off after ten
+minutes.
 
 What a fake phone cannot do: open another book, read anything from the reader, write files, reach the
 reader's settings or its Wi-Fi, or keep follow mode on after you switch it off. Page changes are limited by
@@ -92,10 +106,12 @@ mode is on, on the phone while Bluetooth is on at all.
 ## Files
 
 **The book on the SD card.** The time table inside the EPUB is data from whoever converted the book. The
-firmware checks it completely before the first lookup, loads it into memory as a whole (a file too large
-for the memory is refused, and follow mode does not start), and afterwards only reads numbers and
+firmware checks it completely before the first lookup, loads it into memory as a whole (a file above 4 MB
+is refused before it is read, and follow mode does not start), and afterwards only reads numbers and
 chapter names from it. Text positions that do not fit the chapter find no page, and the reader stays where
-it is. The rest of the EPUB is handled by CrossPoint as always.
+it is. The rest of the EPUB is handled by CrossPoint as always. One thing is new there: while a chapter is
+read, the reader lays out the start of the chapter the table names as the next one. That is the same work
+CrossPoint does when you turn into that chapter, only earlier.
 
 **The converter.** It reads a readaloud EPUB and writes a new EPUB. It unpacks nothing onto the disk, so
 file names inside the book cannot escape into your folders. It does not limit sizes, so a file built to
@@ -103,8 +119,9 @@ blow up when unpacked could use a lot of memory; convert books from your own Sto
 examples run it without network, as an unprivileged user, with the library mounted read only.
 
 **The Storyteller app.** The companion app reads Storyteller's player through the media session that
-Storyteller offers to every app on the phone. The companion app adds no new way in: its own buttons are the
-only thing that makes it send a command there.
+Storyteller offers to every app on the phone. The companion app adds no new way in: its own buttons, on the
+screen and in its notification, and its sleep timer are the only things that make it send a command there,
+and the commands are play, pause and seek.
 
 ## Installing
 
@@ -112,6 +129,8 @@ Until there are releases, the app is a debug build from CI and the firmware a bu
 
 - The reader installs any firmware file you choose from the SD card; it checks that the file is a firmware,
   not who made it. Install only builds you made or trust.
+- CrossPoint's online update is not offered. It would fetch CrossPoint's release and replace InkFollowPoint
+  without saying so, and there is no InkFollowPoint release it could point at instead.
 - Debug builds of the app are signed with a key that lives in CI, not with a release key. Anyone who can
   write to the repository can produce an update for it.
 
@@ -119,8 +138,8 @@ Release signing and checksums are a condition for publishing builds, not somethi
 
 ## What you can do today
 
-- Tap "Stop following" when you are done. The phone then stops advertising, and the reader switches its
-  Bluetooth off by itself.
+- Tap "Stop following" when you are done: in the app, in its notification or on the Quick Settings tile.
+  The phone then stops advertising, and the reader switches its Bluetooth off by itself.
 - Where strangers are within a few metres and it matters to you what they learn, do not follow.
 - If the reader jumps around without reason, switch follow mode off and on again, and look at the number
   of readers in the app.

@@ -20,7 +20,8 @@ in [companion-app.md](companion-app.md#talking-to-the-reader) and [firmware.md](
 - The phone sends a new state when something changes and every five seconds while the book plays. That is
   about twelve short messages a minute.
 - There is no pairing, no PIN and no list of devices. The reader looks for a phone that offers the
-  InkFollowPoint service and takes the first one it finds.
+  InkFollowPoint service and takes the first one it finds; if that phone plays another book, it lets go and
+  looks for the next.
 - The reader's Bluetooth is on only while follow mode is on.
 
 ## Who does what
@@ -101,9 +102,14 @@ the phone within the first rounds, a few seconds after follow mode is switched o
 for privacy. That does not matter here: the reader never stores an address. Every time it needs a phone, it
 looks for the service UUID again.
 
-**The first phone wins.** The reader connects to the first advertiser of the service it hears. In a home
-with two phones that both have following switched on, that may be the wrong one. The reader then shows
-"Phone plays another book" if the books differ. Switching following off on the other phone settles it.
+**The first phone wins, unless it plays another book.** The reader connects to the first advertiser of the
+service it hears. In a home with two phones that both have following switched on, that may be the wrong
+one. The reader sees that by the book id in the first messages. After three seconds of another book it
+shows "Phone plays another book", disconnects, and scans again; for the next eight seconds it passes that
+phone over, so another phone gets its turn. If no other phone answers, it returns to the first and stays
+with it; it tries again at most once a minute. A phone that has no book loaded sends nothing and is not
+dropped. Two phones that play the same book cannot be told apart; there, switching following off on one of
+them settles it.
 
 ## Connecting
 

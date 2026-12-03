@@ -26,7 +26,7 @@ The app has one screen. From top to bottom:
 > chip "Active", the Audiobook card with a book playing, the Reader card with "1 reader connected".
 
 > **Media to add [S5], screenshot `media/app-mark.png`:** the lower half: the card "Mark on the reader" with
-> the five styles and the two lengths, and the card "How it works" with its three ticks.
+> the five styles, the two lengths and the timing slider, and the card "How it works" with its three ticks.
 
 **Start following / Stop following.** The main switch. The chip next to the app name says "Active" or "Off".
 Off means: no Bluetooth, no watching of Storyteller, no notification.
@@ -45,6 +45,18 @@ Storyteller's player, like the buttons of a headset would. The jumps also cross 
 next or the previous one where Storyteller's player allows it. **Open Storyteller** brings the Storyteller
 app to the front.
 
+**Sleep timer**, the button under the three, pauses the audiobook for you:
+
+| Choice | What happens |
+| --- | --- |
+| In 15, 30, 45 or 60 minutes | The audiobook pauses when the time is up. The button and the notification count the minutes down. |
+| At the end of this audio file | The audiobook pauses when the next audio file begins, right at its start. In most books one audio file is one chapter; the player does not say so, which is why the app speaks of audio files. If you jump into another file, the timer waits for the end of that one. |
+| Do not pause | Switches the timer off. |
+
+The timer pauses the audiobook and nothing else: following stays on, the mark stays on the sentence where
+the voice stopped, and the reader may fall asleep two minutes later on its usual timeout. The timer lives in
+the following service, so "Stop following" ends it too.
+
 **Reader.** Whether a reader listens.
 
 | You see | It means |
@@ -58,13 +70,39 @@ app to the front.
 Below, for the curious and for finding faults: when the last message went out, how many went out, and the
 **book id**, the number the reader compares with its own book.
 
-**Mark on the reader.** How the reader shows the spoken text; see the next section. A change shows on the
-reader at once.
+**Mark on the reader.** How the reader shows the spoken text, and its timing; see the next section. A
+change shows on the reader at once.
 
 **How it works.** The three steps of a session, ticked as they are fulfilled: following started, audiobook
 playing, reader connected.
 
 The colored dots follow one rule: green is good, amber is waiting, gray is off.
+
+## Without opening the app
+
+**The notification.** While following is on, the app shows a permanent notification. It has three buttons:
+
+| Button | What it does |
+| --- | --- |
+| −15 s | Jumps 15 seconds back in the audiobook. |
+| Play / Pause | Starts or pauses Storyteller's player. |
+| Stop following | Ends following, exactly like the button in the app. The notification goes with it. |
+
+The first two appear only while a book is loaded in Storyteller. Android shows at most three buttons in a
+notification; the jump forward is in the app and in Storyteller's own notification. With a sleep timer
+running, the text of the notification says when the audiobook will pause.
+
+> **Media to add [S6], screenshot `media/app-notification.png`:** the notification shade pulled down with
+> the app's notification and its three buttons.
+
+**The Quick Settings tile.** The tile "Follow audiobook" switches following on and off from the Quick
+Settings, the buttons you get by pulling down from the top of the screen. To add it once: pull the Quick
+Settings fully down, tap the pencil, and drag "Follow audiobook" into the active tiles. Under its name the
+tile says "Off", "On" or "Reader connected". If the app has not been given the permission "Nearby devices"
+yet, or Android does not let the tile start the service, the tile opens the app instead.
+
+> **Media to add [S8], screenshot `media/app-tile.png`:** the Quick Settings with the tile "Follow
+> audiobook" switched on.
 
 ## Mark styles
 
@@ -90,6 +128,12 @@ sentence the short mark can be a few words early or late. Short sentences are al
 
 > **Media to add [P8], photo `media/mark-short.jpg`:** a long sentence with the short mark in its middle.
 
+**Timing.** The slider moves the mark up to two seconds earlier or later, in steps of a tenth of a second.
+In the middle it changes nothing. If the mark reaches a sentence after the voice does, move it towards
+"Earlier"; if it is ahead of the voice, towards "Later". Page turns move by the same amount. The setting is
+kept on the phone and applies to every book. It shifts everything evenly; it cannot repair single places
+where the book's alignment is off.
+
 Some things are the same for every style:
 
 - The mark moves at most once a second. Very short sentences that follow each other faster share one move.
@@ -112,6 +156,11 @@ where the voice stopped. Two minutes after the pause the reader may go to sleep 
 where you stopped yesterday. The reader goes there. A jump into another chapter takes longer the first time,
 because CrossPoint lays the chapter out when it is opened first.
 
+**From one chapter to the next.** Listening straight through, you should not notice that wait: while a
+chapter is being read, the reader lays out the first pages of the chapter that follows and keeps them on
+the card. It does that once per chapter, in a moment when nothing else is to be drawn; the mark can stand
+still for about a second while it happens.
+
 **Speed.** Change it in Storyteller. The reader hears of it and keeps time accordingly.
 
 **Turning pages by hand.** You can look ahead or back. The reader leaves you there until the voice reaches
@@ -126,6 +175,12 @@ Follow mode is never on after a restart, so a reader that is put away does not s
 
 **Another book.** If the phone plays a different book than the one open on the reader, the reader shows
 "Phone plays another book" once and does nothing. Open the right book, or play the right one.
+
+**Two phones.** If two phones nearby run the companion app, the reader may connect to the wrong one first.
+After three seconds of hearing another book it lets go of that phone and looks for another one, passing
+the first over for a few seconds. The right phone is usually found within ten seconds, and the reader then
+shows "Phone connected". With only one phone around, the reader comes back to it and stays, and tries its
+luck again at most once a minute.
 
 **Battery.** The reader's Bluetooth is on only while follow mode is on. The phone sends a few messages a
 minute. The e-ink screen is repainted with every sentence, which costs more than reading alone but far less

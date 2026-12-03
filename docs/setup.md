@@ -52,6 +52,10 @@ Then:
    switch it off while it writes.
 4. Leave the CrossPoint file on the card.
 
+A newer InkFollowPoint build is installed the same way. The settings of InkFollowPoint have no "Check for
+Updates": CrossPoint's online update would fetch CrossPoint's own release and replace InkFollowPoint with
+it, so the fork leaves that entry out.
+
 > **Media to add [P1], photo `media/reader-sd-update.jpg`:** the reader showing "SD Card Firmware Update"
 > with the two firmware files in the list.
 
@@ -167,6 +171,11 @@ The companion app is the small app that tells the reader where the audiobook is.
 
 While following is on, a permanent notification says "Sending the audiobook position to the reader". It is
 there because Android only lets an app keep a Bluetooth service open in the background while it shows one.
+It has buttons for 15 seconds back, play or pause, and "Stop following".
+
+If you like, add the tile "Follow audiobook" to the Quick Settings (pull them fully down, tap the pencil,
+drag the tile up). It switches following on and off without opening the app; see
+[usage.md](usage.md#without-opening-the-app).
 
 ## 6. Follow for the first time
 
@@ -190,4 +199,5 @@ If the entry "Follow Audiobook" is missing, or the reader keeps waiting, see
 1. On the reader: Settings, General, "SD Card Firmware Update".
 2. Choose the official CrossPoint file you kept on the card and confirm.
 
-Books, settings and reading positions stay. The converted books keep working as ordinary EPUBs.
+Books, settings and reading positions stay. The converted books keep working as ordinary EPUBs. With plain
+CrossPoint the entry "Check for Updates" is back in the settings.

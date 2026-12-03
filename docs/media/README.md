@@ -3,7 +3,7 @@
 The documentation has marked places that still need a picture or a video. This page is the numbered shot
 list: what to record, how, and where each file goes.
 
-Every recording has a number: **V1 to V5** are videos, **P1 to P11** are photos of the reader, **S1 to S7**
+Every recording has a number: **V1 to V5** are videos, **P1 to P11** are photos of the reader, **S1 to S8**
 are screenshots from the phone. V1 is the presentation video at the top of the main page; the other videos
 follow in the order in which they appear there. Photos and screenshots are numbered in the order in which
 they are easiest to make.
@@ -153,10 +153,11 @@ phone; take all screenshots in the same mode, light mode prints better.
 | S1 | `S1.png` | `app-permission.png` | setup | Android's permission question for "Nearby devices" over the app. It only appears at the first "Start following"; to see it again, clear the app's permissions in the phone's settings or reinstall the app. |
 | S2 | `S2.png` | `app-off.png` | README, setup | Just opened, following off: chip "Off", "Following is off", "Not searching", no step ticked. |
 | S3 | `S3.png` | `app-waiting.png` | troubleshooting | Following on, book playing, no reader: Reader card "Waiting for the reader", the third step open. |
-| S4 | `S4.png` | `app-following.png` | README, setup, usage, companion app | Everything running, scrolled to the top: chip "Active"; Audiobook card "Playing" with book, audio file, position, speed and the three buttons; Reader card "1 reader connected" with last message, messages sent and book id. |
-| S5 | `S5.png` | `app-mark.png` | README, usage, companion app | The same state, scrolled down: the card "Mark on the reader" with the five styles and two lengths, and the card "How it works" with all three steps ticked. |
-| S6 | `S6.png` | `app-notification.png` | companion app | The notification shade pulled down with the notification "Sending the audiobook position to the reader". Clear all other notifications first. |
+| S4 | `S4.png` | `app-following.png` | README, setup, usage, companion app | Everything running, scrolled to the top: chip "Active"; Audiobook card "Playing" with book, audio file, position, speed, the three buttons and the sleep timer button; Reader card "1 reader connected" with last message, messages sent and book id. |
+| S5 | `S5.png` | `app-mark.png` | README, usage, companion app | The same state, scrolled down: the card "Mark on the reader" with the five styles, the two lengths and the timing slider, and the card "How it works" with all three steps ticked. Leave the slider in the middle. |
+| S6 | `S6.png` | `app-notification.png` | README, usage, companion app | The notification shade pulled down with the notification "Sending the audiobook position to the reader" and its three buttons (−15 s, Pause, Stop following). A book must be playing, or two of the buttons are missing. Clear all other notifications first. |
 | S7 | `S7.png` | `ble-scanner.png` | bluetooth | Optional. A BLE scanner app on a second phone, connected to the companion app: the InkFollowPoint service with its characteristic and a 16-byte value. |
+| S8 | `S8.png` | `app-tile.png` | usage | The Quick Settings pulled fully down with the tile "Follow audiobook" switched on, subtitle "Reader connected". Other tiles show what the phone is connected to (Wi-Fi name, Bluetooth devices): crop the picture to the tile and its neighbours, or check each tile's text. |
 
 ## The order of a recording session
 
@@ -167,7 +168,7 @@ page. All of it fits into one sitting of about an hour:
 2. **App freshly installed:** S1, then S2.
 3. **Following on, book playing, reader not yet following:** S3.
 4. **First start:** V3. Afterwards everything is connected.
-5. **Connected and playing:** S4, S5, S6, P2, P3, then V1.
+5. **Connected and playing:** S4, S5, S6, S8, P2, P3, then V1.
 6. **Paused on a good sentence:** P4, P5, P6, P7, then P8 and P9.
 7. **Playing again:** V4, V5.
 8. **If wanted:** P10, P11, S7.
@@ -198,3 +199,4 @@ page. All of it fits into one sitting of about an hour:
 - [ ] S5 `app-mark.png`
 - [ ] S6 `app-notification.png`
 - [ ] S7 `ble-scanner.png` (optional)
+- [ ] S8 `app-tile.png`

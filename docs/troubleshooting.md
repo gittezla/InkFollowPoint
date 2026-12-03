@@ -74,14 +74,17 @@ The reader shows "Waiting for the phone" and stays there.
   [On the phone](#on-the-phone).
 - Bring the devices close together for the first try. The phone sends with low power on purpose.
 - Stop and start following in the app, then choose "Follow Audiobook" on the reader twice (off, on).
-- If two phones nearby run the companion app, the reader takes the first one it finds. Stop following on the
-  other phone.
+- If two phones nearby run the companion app, the reader may take the wrong one first. It notices by the
+  book, lets go after three seconds and looks for another phone; give it about ten seconds. If both phones
+  play the same book, stop following on the one you do not listen to.
 
 ### "Phone plays another book"
 
 The reader compares the book id of its book with the one the phone sends. Both are computed from the title.
 
-- The phone really plays another book. Play the right one, or open the right one on the reader.
+- The phone really plays another book. Play the right one, or open the right one on the reader. If another
+  phone nearby plays the right book, the reader finds it by itself: it drops a phone with another book after
+  three seconds and comes back to it at most once a minute.
 - The titles differ, for example because the ebook was edited after converting. The app shows its book id
   on the Reader card; the converter shows the book's:
 

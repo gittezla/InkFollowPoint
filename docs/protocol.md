@@ -14,7 +14,8 @@ over Bluetooth Low Energy. The reader finds the sentence on its own, using the t
 - Phone: GATT server and peripheral. While following is switched on in the app, it advertises the
   InkFollowPoint service UUID, connectable, without a device name.
 - Reader: central. It scans for the service UUID only while follow mode is on, connects to the first phone
-  that offers it, subscribes to the state characteristic and reads it once. After a drop it scans again.
+  that offers it, subscribes to the state characteristic and reads it once. After a drop it scans again. A
+  phone whose book id is not the open book's may be dropped after a few seconds in favour of another phone.
 
 | What | UUID |
 | --- | --- |
