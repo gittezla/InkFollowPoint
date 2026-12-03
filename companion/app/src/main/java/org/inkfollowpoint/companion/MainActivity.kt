@@ -2,13 +2,17 @@ package org.inkfollowpoint.companion
 
 import android.Manifest
 import android.app.Activity
+import android.content.ActivityNotFoundException
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.ColorStateList
+import android.net.Uri
 import android.os.Bundle
 import android.os.SystemClock
 import android.view.View
 import android.widget.Button
 import android.widget.ProgressBar
+import android.widget.RadioGroup
 import android.widget.TextView
 import java.util.Locale
 
@@ -25,6 +29,7 @@ class MainActivity : Activity() {
     private lateinit var track: TextView
     private lateinit var position: TextView
     private lateinit var speed: TextView
+    private lateinit var playPause: Button
     private lateinit var readerDot: TextView
     private lateinit var readerState: TextView
     private lateinit var readerRows: View
@@ -54,6 +59,8 @@ class MainActivity : Activity() {
         track = findViewById(R.id.track)
         position = findViewById(R.id.position)
         speed = findViewById(R.id.speed)
+        playPause = findViewById(R.id.play_pause)
+        playPause.setOnClickListener { FollowService.togglePlayback() }
         readerDot = findViewById(R.id.reader_dot)
         readerState = findViewById(R.id.reader_state)
         readerRows = findViewById(R.id.reader_rows)
@@ -64,6 +71,9 @@ class MainActivity : Activity() {
 
         val version = packageManager.getPackageInfo(packageName, 0).versionName ?: ""
         findViewById<TextView>(R.id.footer).text = getString(R.string.footer, version)
+
+        setUpMarkChoices()
+        setUpSourceLink()
 
         toggle.setOnClickListener {
             if (FollowService.running) {
@@ -94,6 +104,44 @@ class MainActivity : Activity() {
         val bluetoothOk = missingPermissions().none { it != Manifest.permission.POST_NOTIFICATIONS }
         if (requestCode == REQUEST_PERMISSIONS && bluetoothOk) FollowService.start(this)
         render()
+    }
+
+    private fun setUpMarkChoices() {
+        val styleIds = mapOf(
+            R.id.style_underline to MarkSettings.STYLE_UNDERLINE,
+            R.id.style_bar to MarkSettings.STYLE_MARGIN_BAR,
+            R.id.style_frame to MarkSettings.STYLE_FRAME,
+            R.id.style_gray to MarkSettings.STYLE_GRAY,
+            R.id.style_off to MarkSettings.STYLE_OFF,
+        )
+        val styleGroup = findViewById<RadioGroup>(R.id.mark_style)
+        val current = MarkSettings.style(this)
+        styleGroup.check(styleIds.entries.first { it.value == current }.key)
+        styleGroup.setOnCheckedChangeListener { _, id ->
+            styleIds[id]?.let { MarkSettings.setStyle(this, it) }
+            FollowService.markSettingsChanged()
+        }
+
+        val lengthGroup = findViewById<RadioGroup>(R.id.mark_length)
+        lengthGroup.check(if (MarkSettings.shortMark(this)) R.id.length_short else R.id.length_sentence)
+        lengthGroup.setOnCheckedChangeListener { _, id ->
+            MarkSettings.setShortMark(this, id == R.id.length_short)
+            FollowService.markSettingsChanged()
+        }
+    }
+
+    private fun setUpSourceLink() {
+        val url = getString(R.string.project_url)
+        if (url.isEmpty()) return  // built without the address: no link
+        val link = findViewById<TextView>(R.id.source_link)
+        link.visibility = View.VISIBLE
+        link.setOnClickListener {
+            try {
+                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+            } catch (e: ActivityNotFoundException) {
+                // No browser: nothing to open it with.
+            }
+        }
     }
 
     private fun missingPermissions() = permissions.filter {
@@ -139,6 +187,8 @@ class MainActivity : Activity() {
                 formatTime(s.positionMs)
             }
             speed.text = getString(R.string.speed_value, formatSpeed(s.speed))
+            playPause.setText(if (s.playing) R.string.pause else R.string.play)
+            playPause.isEnabled = s.canPlayPause
             if (s.durationMs > 0) {
                 progress.progress = (s.positionMs.coerceIn(0, s.durationMs) * 1000 / s.durationMs).toInt()
             }

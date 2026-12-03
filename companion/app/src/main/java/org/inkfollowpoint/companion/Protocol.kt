@@ -80,10 +80,15 @@ object Protocol {
         val positionMs: Long,
         val speed: Float,
         val seq: Int,
+        /** How the reader marks the spoken text: 0 underline, 1 margin bar, 2 frame, 3 gray, 4 off. */
+        val markStyle: Int = 0,
+        /** Mark a few words around the voice, not the whole sentence. */
+        val shortMark: Boolean = false,
     )
 
     fun encode(s: State): ByteArray {
-        val flags = (if (s.playing) 0x01 else 0) or (if (s.seeked) 0x02 else 0)
+        val flags = (if (s.playing) 0x01 else 0) or (if (s.seeked) 0x02 else 0) or
+            ((s.markStyle and 0x07) shl 2) or (if (s.shortMark) 0x20 else 0)
         val speed = (s.speed * 1000f).toInt().coerceIn(1, 65535)
         return ByteBuffer.allocate(STATE_SIZE).order(ByteOrder.LITTLE_ENDIAN)
             .put(VERSION)

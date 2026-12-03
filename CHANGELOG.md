@@ -27,6 +27,11 @@ All notable changes to this project. Dates are in YYYY-MM-DD.
 - Companion app 0.2.0: the single screen is now an overview. A status chip, a card for the audiobook (book,
   audio file, position with a progress bar, speed), a card for the reader (connection, last message, messages
   sent, book id) and the three steps, ticked off as they are done. Follows the system's light and dark mode.
+- Companion app 0.3.0: choose how the reader marks the spoken text (line, bar in the margin, frame, gray
+  background or none) and how much (whole sentence or about six words); a play and pause button for the
+  audiobook; a link to the source. Protocol: the choice travels in flags bits 2 to 5, older apps and readers
+  keep working.
+- Firmware (separate repository): underlining tested on a device; the mark styles above.
 - Firmware (separate repository): first device test of page following passed; the spoken sentence is now
   underlined (not yet tested on a device). No change to the converter, the app or the formats.
 - Protocol notes: the reader trusts "playing" only while the 5 second messages keep coming, and estimates the

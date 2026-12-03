@@ -42,6 +42,9 @@ jobs:
           echo "IFP_DEBUG_KEYSTORE=$HOME/ifp-debug/debug.keystore" >> "$GITHUB_ENV"
           keytool -list -v -keystore ~/ifp-debug/debug.keystore -storepass android | grep "SHA256:" || true
       - run: gradle -p companion --no-daemon testDebugUnitTest lintDebug assembleDebug
+        env:
+          # The app links to the repository it was built from.
+          IFP_PROJECT_URL: ${{ github.server_url }}/${{ github.repository }}
       - uses: actions/upload-artifact@v4
         with:
           name: inkfollowpoint-companion-debug

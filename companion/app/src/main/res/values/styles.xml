@@ -55,6 +55,13 @@
         <item name="android:textIsSelectable">true</item>
     </style>
 
+    <style name="Choice">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">44dp</item>
+        <item name="android:textSize">15sp</item>
+    </style>
+
     <style name="Step">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>

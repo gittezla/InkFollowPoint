@@ -53,6 +53,15 @@ class ProtocolTest {
     }
 
     @Test
+    fun markChoiceTravelsInTheFlags() {
+        // Style in bits 2 to 4, short mark in bit 5; an app that does not know them sends 0, the underlined sentence.
+        val frameShort = Protocol.encode(Protocol.State(true, false, 0, 0, 0, 1f, 0, markStyle = 2, shortMark = true))
+        assertEquals(0x01 or (2 shl 2) or 0x20, frameShort[1].toInt())
+        val off = Protocol.encode(Protocol.State(false, false, 0, 0, 0, 1f, 0, markStyle = 4))
+        assertEquals(4 shl 2, off[1].toInt())
+    }
+
+    @Test
     fun seekFlagIsBitOne() {
         val bytes = Protocol.encode(Protocol.State(false, true, 0, 0, 0, 1f, 0))
         assertEquals(0x02, bytes[1].toInt())

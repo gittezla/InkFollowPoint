@@ -41,6 +41,7 @@ class FollowService : Service() {
     override fun onCreate() {
         super.onCreate()
         running = true
+        instance = this
         watcher = StorytellerWatcher(this) { seeked ->
             if (seeked) seekPending = true
             main.post { send(force = true) }
@@ -64,6 +65,7 @@ class FollowService : Service() {
         main.removeCallbacksAndMessages(null)
         watcher.stop()
         broadcaster.stop()
+        instance = null
         running = false
         status = Status()
         notifyListeners()
@@ -82,10 +84,13 @@ class FollowService : Service() {
                 positionMs = snap.positionMs,
                 speed = snap.speed,
                 seq = seq,
+                markStyle = MarkSettings.style(this),
+                shortMark = MarkSettings.shortMark(this),
             )
             val previous = lastSent
             val changed = previous == null || previous.playing != state.playing || previous.bookId != state.bookId ||
-                previous.trackKey != state.trackKey || previous.speed != state.speed || state.seeked
+                previous.trackKey != state.trackKey || previous.speed != state.speed || state.seeked ||
+                previous.markStyle != state.markStyle || previous.shortMark != state.shortMark
             if (force || changed || resendPending || (state.playing && now - lastSentAt >= SEND_EVERY_MS)) {
                 transmit(state, now)
             }
@@ -106,6 +111,7 @@ class FollowService : Service() {
             durationMs = snap.durationMs,
             playing = snap.playing,
             speed = snap.speed,
+            canPlayPause = snap.canPlayPause,
             bookId = snap.title?.let { Protocol.bookId(it) },
             lastSentAt = lastSentAt,
             sentCount = sentCount,
@@ -153,6 +159,7 @@ class FollowService : Service() {
         val durationMs: Long = 0,
         val playing: Boolean = false,
         val speed: Float = 1f,
+        val canPlayPause: Boolean = false,
         val bookId: Long? = null,
         /** SystemClock.elapsedRealtime() of the last message, 0 before the first. */
         val lastSentAt: Long = 0,
@@ -170,6 +177,17 @@ class FollowService : Service() {
 
         @Volatile var running = false
             private set
+        @Volatile private var instance: FollowService? = null
+
+        /** Play or pause the audiobook in Storyteller; the change comes back through the player's own events. */
+        fun togglePlayback() {
+            instance?.let { service -> service.main.post { service.watcher.togglePlayback() } }
+        }
+
+        /** The listener changed how the reader marks the text: tell the reader now, not at the next heartbeat. */
+        fun markSettingsChanged() {
+            instance?.let { service -> service.main.post { service.send(force = false) } }
+        }
         @Volatile var status = Status()
             private set
         private val listeners = mutableSetOf<() -> Unit>()

@@ -11,8 +11,11 @@ android {
         applicationId = "org.inkfollowpoint.companion"
         minSdk = 31
         targetSdk = 35
-        versionCode = 3
-        versionName = "0.2.0"
+        versionCode = 4
+        versionName = "0.3.0"
+        // Where the source lives. Set by the build (CI passes its own repository), so the address is in the app but
+        // not in the source; empty hides the link.
+        resValue("string", "project_url", System.getenv("IFP_PROJECT_URL") ?: "")
     }
 
     // CI keeps one debug key between runs so that builds update in place; see .github/workflows/companion.yml.

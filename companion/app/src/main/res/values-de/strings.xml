@@ -12,6 +12,8 @@
     <string name="player_idle">Kein Hörbuch in Storyteller geladen</string>
     <string name="player_playing">Wiedergabe läuft</string>
     <string name="player_paused">Pausiert</string>
+    <string name="play">Abspielen</string>
+    <string name="pause">Pause</string>
     <string name="label_book">Buch</string>
     <string name="label_track">Audiodatei</string>
     <string name="label_position">Stelle</string>
@@ -34,6 +36,19 @@
     <string name="label_sent">Gesendet</string>
     <string name="label_book_id">Buchkennung</string>
     <string name="book_id_none">kein Buch</string>
+
+    <string name="card_mark">Markierung am Reader</string>
+    <string name="label_mark_style">Darstellung</string>
+    <string name="style_underline">Linie unter dem Text</string>
+    <string name="style_bar">Balken am Rand</string>
+    <string name="style_frame">Rahmen</string>
+    <string name="style_gray">Grau hinterlegt</string>
+    <string name="style_off">Keine, nur mitblättern</string>
+    <string name="label_mark_length">Länge</string>
+    <string name="length_sentence">Ganzer Satz</string>
+    <string name="length_short">Etwa sechs Wörter</string>
+    <string name="mark_hint">Änderungen wirken sofort am Reader. Die kurze Markierung ist geschätzt: In einem langen Satz kann sie ein paar Wörter danebenliegen.</string>
+    <string name="source_link">Quellcode auf GitHub</string>
 
     <string name="card_steps">So geht es</string>
     <string name="step1">In dieser App das Mitlesen starten</string>

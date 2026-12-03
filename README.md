@@ -5,9 +5,9 @@ Read along with an audiobook on an e-ink reader. Your phone plays the audiobook 
 [CrossPoint](https://github.com/crosspoint-reader/crosspoint-reader) based firmware follows along: it turns
 to the right page and underlines the sentence that is being spoken. The reader has no audio of its own.
 
-> **Status: early work in progress.** The converter, the companion app and page following have had a first
-> successful test on an Xteink X4 Pro. Underlining the spoken sentence is written and builds, but has not been
-> tested on a device yet. Nothing here is ready for everyday use.
+> **Status: early work in progress.** The converter, the companion app, page following and underlining the
+> spoken sentence have had a first successful test on an Xteink X4 Pro. Nothing here is ready for everyday
+> use.
 
 ## How it works
 
@@ -39,8 +39,8 @@ inkfollowpoint-convert                           ▼
 | `inkfollowpoint-convert` | [convert/](convert/) | 0.2.1, works on Storyteller 2.14 readaloud EPUBs |
 | Time table format | [docs/timetable-format.md](docs/timetable-format.md) | version 2 |
 | Phone to reader protocol | [docs/protocol.md](docs/protocol.md) | version 1 |
-| Companion app for Android | [companion/](companion/) | 0.2.0, first test with a reader passed |
-| Reader firmware (CrossPoint fork) | separate repository | page following: first device test passed; underlining: builds, untested |
+| Companion app for Android | [companion/](companion/) | 0.3.0; 0.2.0 tested with a reader |
+| Reader firmware (CrossPoint fork) | separate repository | page following and underlining tested on a device; mark styles: build, untested |
 
 ## inkfollowpoint-convert
 
@@ -95,6 +95,7 @@ access, and it offers one Bluetooth LE service that the reader connects to.
    permission. A permanent notification shows while it runs.
 3. Play the book in Storyteller. The app shows the book, the audio file, the position and speed, whether a
    reader is connected, when the last message went out, and the book id the reader compares with its book.
+   It can start and pause the audiobook, and it sets how the reader marks the spoken text.
 
 Build it yourself with JDK 17 and Gradle 8.11:
 

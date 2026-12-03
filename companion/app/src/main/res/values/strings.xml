@@ -14,6 +14,8 @@
     <string name="player_idle">No audiobook loaded in Storyteller</string>
     <string name="player_playing">Playing</string>
     <string name="player_paused">Paused</string>
+    <string name="play">Play</string>
+    <string name="pause">Pause</string>
     <string name="label_book">Book</string>
     <string name="label_track">Audio file</string>
     <string name="label_position">Position</string>
@@ -37,6 +39,19 @@
     <string name="label_sent">Messages sent</string>
     <string name="label_book_id">Book id</string>
     <string name="book_id_none">no book</string>
+
+    <string name="card_mark">Mark on the reader</string>
+    <string name="label_mark_style">Style</string>
+    <string name="style_underline">Line under the text</string>
+    <string name="style_bar">Bar in the margin</string>
+    <string name="style_frame">Frame</string>
+    <string name="style_gray">Gray background</string>
+    <string name="style_off">None, only turn pages</string>
+    <string name="label_mark_length">Length</string>
+    <string name="length_sentence">Whole sentence</string>
+    <string name="length_short">About six words</string>
+    <string name="mark_hint">Changes show on the reader at once. The short mark is an estimate: inside a long sentence it can be a few words off.</string>
+    <string name="source_link">Source code on GitHub</string>
 
     <string name="card_steps">How it works</string>
     <string name="step1">Start following in this app</string>

@@ -23,7 +23,7 @@ over Bluetooth Low Energy. The reader finds the sentence on its own, using the t
 | Byte | Field | Meaning |
 | --- | --- | --- |
 | 0 | version | 1; the reader ignores other versions |
-| 1 | flags | bit 0: playing; bit 1: seek happened since the last message |
+| 1 | flags | bit 0: playing; bit 1: seek happened since the last message; bits 2 to 4: mark style; bit 5: short mark; bits 6 and 7: 0 |
 | 2–5 | book_id | CRC-32 of the normalised book title, as in the time table |
 | 6–7 | track | CRC-16 key of the audio file name, as in the time table |
 | 8–11 | position_ms | playback position inside that audio file |
@@ -43,6 +43,24 @@ EPUB refer to. The phone takes the audio file name from the media item id that t
 reports (the path of the audio file inside the EPUB), percent-decodes it and keeps only the part after the
 last `/`.
 
+## Mark style and length
+
+The listener chooses in the companion app how the reader marks the spoken text; the choice travels in the
+flags of every message, so the reader keeps no setting of its own and changes at once.
+
+| Bits 2 to 4 | Style |
+| --- | --- |
+| 0 | line under the text (also what an app sends that does not know the choice) |
+| 1 | bar in the margin next to the lines |
+| 2 | frame around the text, line by line |
+| 3 | gray background |
+| 4 | none, the reader only turns pages |
+| 5 to 7 | reserved, shown as 0 |
+
+With bit 5 set the reader marks only the stretch of the sentence the voice is in, about six words. The time
+table has times for sentences only, so the reader divides the sentence into equal stretches of about 36
+characters and takes the one its estimated place lies in; inside a long sentence this can be a few words off.
+
 ## How the reader uses it
 
 - A different `book_id` than the open book's time table: the reader shows a note once and does nothing.
@@ -52,8 +70,8 @@ last `/`.
   evenly), half a second ahead of the voice, and shows the page that holds that visible text offset
   (see [timetable-format.md](timetable-format.md)), also across chapters. A sentence that runs over a page
   break therefore turns the page when the voice gets there. Steps back of a few words turn no page.
-- The spoken sentence is underlined on the page. A sentence change on the same page repaints that page, at
-  most once a second; pages with pictures get no line, because their repaint is too slow for every sentence.
+- The spoken text is marked on the page in the chosen style. A change of the mark on the same page repaints
+  that page, at most once a second; pages with pictures get no mark, because their repaint is too slow.
 - While the link is down, or when no message has come for 20 seconds, the reader treats playback as paused:
   it does not turn pages from its own clock.
 - Without a message about the open book for 10 minutes the reader switches follow mode off. While this book

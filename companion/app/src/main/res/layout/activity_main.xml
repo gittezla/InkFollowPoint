@@ -120,6 +120,14 @@
                     <TextView style="@style/Label" android:text="@string/label_speed" />
                     <TextView android:id="@+id/speed" style="@style/Value" />
                 </LinearLayout>
+
+                <Button
+                    android:id="@+id/play_pause"
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:layout_marginTop="14dp"
+                    android:text="@string/play"
+                    android:textSize="15sp" />
             </LinearLayout>
         </LinearLayout>
 
@@ -174,6 +182,58 @@
             </LinearLayout>
         </LinearLayout>
 
+        <!-- How the reader marks the spoken text -->
+        <LinearLayout style="@style/Card">
+
+            <TextView
+                style="@style/CardTitle"
+                android:layout_width="match_parent"
+                android:text="@string/card_mark" />
+
+            <TextView
+                style="@style/Label"
+                android:layout_width="match_parent"
+                android:layout_marginTop="12dp"
+                android:text="@string/label_mark_style" />
+
+            <RadioGroup
+                android:id="@+id/mark_style"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp">
+
+                <RadioButton android:id="@+id/style_underline" style="@style/Choice" android:text="@string/style_underline" />
+                <RadioButton android:id="@+id/style_bar" style="@style/Choice" android:text="@string/style_bar" />
+                <RadioButton android:id="@+id/style_frame" style="@style/Choice" android:text="@string/style_frame" />
+                <RadioButton android:id="@+id/style_gray" style="@style/Choice" android:text="@string/style_gray" />
+                <RadioButton android:id="@+id/style_off" style="@style/Choice" android:text="@string/style_off" />
+            </RadioGroup>
+
+            <TextView
+                style="@style/Label"
+                android:layout_width="match_parent"
+                android:layout_marginTop="14dp"
+                android:text="@string/label_mark_length" />
+
+            <RadioGroup
+                android:id="@+id/mark_length"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp">
+
+                <RadioButton android:id="@+id/length_sentence" style="@style/Choice" android:text="@string/length_sentence" />
+                <RadioButton android:id="@+id/length_short" style="@style/Choice" android:text="@string/length_short" />
+            </RadioGroup>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/mark_hint"
+                android:textColor="?android:attr/textColorSecondary"
+                android:textSize="12sp" />
+        </LinearLayout>
+
         <!-- Steps, ticked off as they are done -->
         <LinearLayout style="@style/Card">
 
@@ -195,5 +255,17 @@
             android:gravity="center_horizontal"
             android:textColor="?android:attr/textColorSecondary"
             android:textSize="12sp" />
+
+        <TextView
+            android:id="@+id/source_link"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_horizontal"
+            android:minHeight="48dp"
+            android:paddingTop="12dp"
+            android:text="@string/source_link"
+            android:textColor="?android:attr/colorAccent"
+            android:textSize="14sp"
+            android:visibility="gone" />
     </LinearLayout>
 </ScrollView>

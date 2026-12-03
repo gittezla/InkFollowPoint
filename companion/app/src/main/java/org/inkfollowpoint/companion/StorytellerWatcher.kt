@@ -24,6 +24,7 @@ class StorytellerWatcher(private val context: Context, private val onChange: (se
         val durationMs: Long,
         val playing: Boolean,
         val speed: Float,
+        val canPlayPause: Boolean,
     )
 
     private val main = Handler(Looper.getMainLooper())
@@ -92,7 +93,7 @@ class StorytellerWatcher(private val context: Context, private val onChange: (se
     }
 
     fun snapshot(): Snapshot {
-        val c = controller ?: return Snapshot(false, null, null, 0, 0, false, 1f)
+        val c = controller ?: return Snapshot(false, null, null, 0, 0, false, 1f, false)
         return Snapshot(
             connected = true,
             title = c.mediaMetadata.albumTitle?.toString() ?: c.mediaMetadata.title?.toString(),
@@ -101,7 +102,15 @@ class StorytellerWatcher(private val context: Context, private val onChange: (se
             durationMs = c.duration.coerceAtLeast(0),  // unknown is a large negative number
             playing = c.isPlaying,
             speed = c.playbackParameters.speed,
+            canPlayPause = c.isCommandAvailable(Player.COMMAND_PLAY_PAUSE),
         )
+    }
+
+    /** Starts or pauses Storyteller's playback, like a headset button. Call on the main thread. */
+    fun togglePlayback() {
+        val c = controller ?: return
+        if (!c.isCommandAvailable(Player.COMMAND_PLAY_PAUSE)) return
+        if (c.isPlaying) c.pause() else c.play()
     }
 
     companion object {
