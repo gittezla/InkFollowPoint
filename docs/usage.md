@@ -16,7 +16,7 @@ waits for the reader for as long as following is on.
 To end it, choose "Follow Audiobook" on the reader again, or just stop listening: ten minutes without news
 from the phone about this book, and the reader switches follow mode off by itself.
 
-> **Media to add [V3], video `media/demo-follow.gif`:** a normal session, the same clip as in the README.
+> **Media to add [V1], video `media/demo-follow.gif`:** a normal session, the same clip as in the README.
 
 ## The app screen
 

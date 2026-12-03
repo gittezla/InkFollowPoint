@@ -8,7 +8,7 @@ and ported without reading the code first.
 What follow mode looks like from the outside is in [usage.md](usage.md). The data it works on is specified
 in [timetable-format.md](timetable-format.md) and [protocol.md](protocol.md).
 
-> **Media to add [V3], video `media/demo-follow.gif`:** the reader following, the same clip as in the
+> **Media to add [V1], video `media/demo-follow.gif`:** the reader following, the same clip as in the
 > README. A reader of this page should have seen the behaviour before reading how it is made.
 
 > **Media to add [V5], video `media/demo-jump.gif`:** a jump: tap "+15 s" a few times or pick another

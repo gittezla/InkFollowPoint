@@ -7,7 +7,7 @@ assumed; the terms are explained as they come up.
 The exact bytes of a message are specified in [protocol.md](protocol.md). The code on each side is described
 in [companion-app.md](companion-app.md#talking-to-the-reader) and [firmware.md](firmware.md#the-radio).
 
-> **Media to add [V2], video `media/demo-start.gif`:** the first start, the same clip as in the setup guide.
+> **Media to add [V3], video `media/demo-start.gif`:** the first start, the same clip as in the setup guide.
 > It shows the part of this page that one can see: the notes "Waiting for the phone" and "Phone connected"
 > on the reader, and the reader counter in the app going to 1.
 

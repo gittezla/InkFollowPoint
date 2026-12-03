@@ -24,8 +24,9 @@ All notable changes to this project. Dates are in YYYY-MM-DD.
   `docs/media/README.md`.
 - `docs/bluetooth.md`: how the Bluetooth link works, explained without assuming knowledge of Bluetooth.
   `docs/firmware.md` now lists how the fork differs from CrossPoint, file by file with line counts. The
-  pictures and videos the documentation waits for are numbered (V1 to V5, P1 to P11, S1 to S7) in the order
-  in which they are recorded.
+  pictures and videos the documentation waits for are numbered (V1 to V5, P1 to P11, S1 to S7). V1
+  is the presentation video at the top of the README; photos and screenshots are numbered in the order in
+  which they are recorded.
 - The README is now the whole explanation on one page: setting up, using it, how the Bluetooth link
   works, how the reader finds the sentence and the page, how the firmware differs from CrossPoint, and what
   to do when it does not work. The documents in `docs/` remain as the deeper reference.

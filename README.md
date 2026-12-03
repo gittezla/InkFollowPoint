@@ -5,8 +5,8 @@ Listen to an audiobook and read along on an e-ink reader. Your phone plays the a
 based on [CrossPoint](https://github.com/crosspoint-reader/crosspoint-reader), follows the voice: it turns to
 the right page by itself and marks the sentence that is being spoken. The reader plays no sound of its own.
 
-> **Media to add [V3], video `docs/media/demo-follow.gif`:** the reader next to the phone, the audiobook
-> audible, the mark moving from sentence to sentence and one page turning by itself. 20 to 30 seconds. This is
+> **Media to add [V1], video `docs/media/demo-follow.gif`:** the reader next to the phone, the audiobook
+> audible, the line under the text moving from sentence to sentence and one page turning by itself. 20 to 30 seconds. This is
 > the first thing a visitor sees. Details for every picture and video are in
 > [docs/media/README.md](docs/media/README.md).
 
@@ -113,7 +113,7 @@ If your reader still runs the firmware it came with: install the official CrossP
 CrossPoint project describes for your device, then continue here. InkFollowPoint is the same kind of file as
 CrossPoint, but this two-step way is the only one that has been tested.
 
-> **Media to add [V1], video `docs/media/demo-firmware-update.gif`:** choosing the file, the confirmation, the
+> **Media to add [V2], video `docs/media/demo-firmware-update.gif`:** choosing the file, the confirmation, the
 > progress and the restart. About 30 seconds, cut where it only waits.
 
 ### 2. Convert a book
@@ -163,7 +163,7 @@ phone plays, and convert again whenever Storyteller has aligned the book again, 
 The reader shows "Waiting for the phone" and, a few seconds later, "Phone connected". It jumps to the page
 the voice is on and marks the sentence.
 
-> **Media to add [V2], video `docs/media/demo-start.gif`:** these three steps in one take, from "Start
+> **Media to add [V3], video `docs/media/demo-start.gif`:** these three steps in one take, from "Start
 > following" in the app to the first marked sentence on the reader. About 40 seconds.
 
 > **Media to add [P2], photo `docs/media/reader-menu.jpg`:** the reader menu with the entry "Follow

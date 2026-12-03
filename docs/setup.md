@@ -14,7 +14,7 @@ The steps:
 
 and, whenever you want, [the way back to plain CrossPoint](#going-back-to-plain-crosspoint).
 
-> **Media to add [V2], video `media/demo-start.gif`:** the whole first start in one take, as described in
+> **Media to add [V3], video `media/demo-start.gif`:** the whole first start in one take, as described in
 > step 6. The same clip as in the README.
 
 ## 1. Check what you have
@@ -55,7 +55,7 @@ Then:
 > **Media to add [P1], photo `media/reader-sd-update.jpg`:** the reader showing "SD Card Firmware Update"
 > with the two firmware files in the list.
 
-> **Media to add [V1], video `media/demo-firmware-update.gif`:** choosing the file, the confirmation, the
+> **Media to add [V2], video `media/demo-firmware-update.gif`:** choosing the file, the confirmation, the
 > progress and the restart. About 30 seconds, cut where it only waits.
 
 ### Coming from the original firmware
