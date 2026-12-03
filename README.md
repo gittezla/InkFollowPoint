@@ -40,7 +40,7 @@ inkfollowpoint-convert                           ▼
 | Time table format | [docs/timetable-format.md](docs/timetable-format.md) | version 2 |
 | Phone to reader protocol | [docs/protocol.md](docs/protocol.md) | version 1 |
 | Companion app for Android | [companion/](companion/) | 0.4.0; 0.3.1 tested with a reader |
-| Reader firmware (CrossPoint fork) | separate repository | page following and the mark styles tested on a device (X4 Pro) |
+| Reader firmware (CrossPoint fork) | separate repository | page following and the mark styles tested on a device (X4 Pro); the gray background as real gray: build, untested |
 
 ## inkfollowpoint-convert
 
