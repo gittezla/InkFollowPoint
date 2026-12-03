@@ -19,6 +19,13 @@ All notable changes to this project. Dates are in YYYY-MM-DD.
 
 ### Changed
 
+- `inkfollowpoint-convert` 0.2.1 counts named entities exactly like the reader: the HTML 4 set and `&apos;` as
+  one character, any other as written. A golden chapter is shared with the firmware's host test.
+- Companion app 0.1.1: advertises four times a second so the reader finds the phone within seconds, sends a
+  fresh state when a reader subscribes, repeats a notification Android did not accept, and reports "paused"
+  when the player disappears while playing.
+- Protocol notes: the reader trusts "playing" only while the 5 second messages keep coming, and estimates the
+  place inside the sentence so that pages turn where the voice is.
 - `inkfollowpoint-convert` 0.2.0 writes time table format version 2: every sentence also carries its
   visible text offset in the chapter (start and end), counted like CrossPoint's chapter parser. The reader
   finds the page from it, because CrossPoint does not record ids on `span` elements as page anchors. Books

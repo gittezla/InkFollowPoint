@@ -10,6 +10,7 @@ import android.bluetooth.BluetoothGattServerCallback
 import android.bluetooth.BluetoothGattService
 import android.bluetooth.BluetoothManager
 import android.bluetooth.BluetoothProfile
+import android.bluetooth.BluetoothStatusCodes
 import android.bluetooth.le.AdvertiseCallback
 import android.bluetooth.le.AdvertiseData
 import android.bluetooth.le.AdvertiseSettings
@@ -21,9 +22,15 @@ import java.util.Collections
 /**
  * GATT server with one readable, notifying characteristic that carries the 16-byte playback state.
  * Advertises the service UUID so the reader can find the phone. Callers check the Bluetooth permissions.
+ * Both callbacks arrive on Bluetooth binder threads.
  */
 @SuppressLint("MissingPermission")
-class BleBroadcaster(private val context: Context, private val onChange: () -> Unit) {
+class BleBroadcaster(
+    private val context: Context,
+    private val onChange: () -> Unit,
+    /** A reader has just subscribed: it should get a fresh state, not the last one sent. */
+    private val onSubscribed: () -> Unit,
+) {
 
     private val manager = context.getSystemService(BluetoothManager::class.java)
     private var server: BluetoothGattServer? = null
@@ -72,16 +79,16 @@ class BleBroadcaster(private val context: Context, private val onChange: () -> U
             device: BluetoothDevice, requestId: Int, descriptor: BluetoothGattDescriptor,
             preparedWrite: Boolean, responseNeeded: Boolean, offset: Int, newValue: ByteArray?,
         ) {
+            val subscribing = descriptor.uuid == Protocol.CCCD_UUID &&
+                newValue != null && newValue.isNotEmpty() && (newValue[0].toInt() and 0x01) != 0
             if (descriptor.uuid == Protocol.CCCD_UUID) {
-                if (newValue != null && newValue.isNotEmpty() && (newValue[0].toInt() and 0x01) != 0) {
-                    subscribers.add(device)
-                    notify(device, value)
-                } else {
-                    subscribers.remove(device)
-                }
-                onChange()
+                if (subscribing) subscribers.add(device) else subscribers.remove(device)
             }
             if (responseNeeded) server?.sendResponse(device, requestId, BluetoothGatt.GATT_SUCCESS, 0, null)
+            if (descriptor.uuid == Protocol.CCCD_UUID) {
+                onChange()
+                if (subscribing) onSubscribed()
+            }
         }
     }
 
@@ -123,7 +130,9 @@ class BleBroadcaster(private val context: Context, private val onChange: () -> U
     private fun startAdvertising() {
         val advertiser = manager?.adapter?.bluetoothLeAdvertiser ?: return
         val settings = AdvertiseSettings.Builder()
-            .setAdvertiseMode(AdvertiseSettings.ADVERTISE_MODE_LOW_POWER)
+            // About four advertisements a second: the reader listens in short slices and finds the phone within
+            // a few seconds. The slowest mode (one a second) made that take up to half a minute.
+            .setAdvertiseMode(AdvertiseSettings.ADVERTISE_MODE_BALANCED)
             .setTxPowerLevel(AdvertiseSettings.ADVERTISE_TX_POWER_LOW)
             .setConnectable(true)
             .build()
@@ -134,16 +143,22 @@ class BleBroadcaster(private val context: Context, private val onChange: () -> U
         advertiser.startAdvertising(settings, data, advertiseCallback)
     }
 
-    fun update(newValue: ByteArray) {
+    /**
+     * Stores the state for reads and notifies every subscribed reader. False when Android did not take a
+     * notification (it accepts one at a time per reader): the caller sends the state again shortly.
+     */
+    fun update(newValue: ByteArray): Boolean {
         value = newValue
-        synchronized(subscribers) { subscribers.toList() }.forEach { notify(it, newValue) }
+        var accepted = true
+        synchronized(subscribers) { subscribers.toList() }.forEach { if (!notify(it, newValue)) accepted = false }
+        return accepted
     }
 
-    private fun notify(device: BluetoothDevice, v: ByteArray) {
-        val s = server ?: return
-        val ch = characteristic ?: return
-        if (Build.VERSION.SDK_INT >= 33) {
-            s.notifyCharacteristicChanged(device, ch, false, v)
+    private fun notify(device: BluetoothDevice, v: ByteArray): Boolean {
+        val s = server ?: return false
+        val ch = characteristic ?: return false
+        return if (Build.VERSION.SDK_INT >= 33) {
+            s.notifyCharacteristicChanged(device, ch, false, v) == BluetoothStatusCodes.SUCCESS
         } else {
             @Suppress("DEPRECATION")
             ch.value = v

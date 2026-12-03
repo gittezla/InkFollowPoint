@@ -33,7 +33,9 @@ over Bluetooth Low Energy. The reader finds the sentence on its own, using the t
 Before the first message the characteristic holds 16 zero bytes, which the reader ignores (version 0).
 
 The phone sends a message on play, pause, seek, track change and speed change, and every 5 seconds while
-playing. Between messages the reader advances the position with its own clock and the speed. No titles,
+playing. When the player disappears while it was playing, the phone sends the last state once more as
+paused. A message Android did not accept is sent again a second later. Between messages the reader
+advances the position with its own clock and the speed, for as long as the 5 second messages keep coming. No titles,
 text or other personal data travel over the air.
 
 Positions are per audio file, because that is what the player reports and what the time stamps in the
@@ -46,9 +48,12 @@ last `/`.
 - A different `book_id` than the open book's time table: the reader shows a note once and does nothing.
 - The sentence is the last one in that audio file whose start time is at or before the position. In a pause
   between two sentences the previous one stays. Before the first sentence of a file there is none.
-- When the sentence changes, the reader moves to the page that contains the sentence's visible text offset
-  (see [timetable-format.md](timetable-format.md)), also across chapters.
-- While the link is down the reader treats playback as paused: it does not turn pages from its own clock.
+- Inside the sentence the reader estimates the place from the time into it (the text is taken as spoken
+  evenly), half a second ahead of the voice, and shows the page that holds that visible text offset
+  (see [timetable-format.md](timetable-format.md)), also across chapters. A sentence that runs over a page
+  break therefore turns the page when the voice gets there. Steps back of a few words turn no page.
+- While the link is down, or when no message has come for 20 seconds, the reader treats playback as paused:
+  it does not turn pages from its own clock.
 - Without a message about the open book for 10 minutes the reader switches follow mode off. While this book
   is playing, and for 2 minutes after its last message, the reader does not go to sleep on its own.
 

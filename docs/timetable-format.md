@@ -81,9 +81,13 @@ reading position, so the reader can find the page from the offset alone:
 - Count Unicode code points of all character data from the start of `<body>` (tag name compared without
   case) to its end, without collapsing white space.
 - Do not count text inside `head`, `style`, `script`, `title` or `rp` elements.
-- An HTML named entity such as `&nbsp;` counts as its expansion; an unknown one counts as written.
+- A named entity of the HTML 4 set (such as `&nbsp;`) or `&apos;` counts as one character; any other named
+  entity counts as written, because CrossPoint shows it as written.
 
 `text_start` is the count when the sentence's element starts, `text_end` the count when it ends.
+
+Both sides are tested against the same chapter: `convert/tests/golden.py` here, and the test
+`FollowOffsetsMatchConverter` in the firmware repository, which runs CrossPoint's real chapter parser.
 
 Version 1 had 16-byte sentences without text offsets. Readers that only know version 1 refuse version 2
 tables, and the other way round; convert the book again.

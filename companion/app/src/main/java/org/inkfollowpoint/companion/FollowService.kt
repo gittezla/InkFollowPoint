@@ -26,6 +26,7 @@ class FollowService : Service() {
     private var lastSentAt = 0L
     private var lastSent: Protocol.State? = null
     private var seekPending = false
+    private var resendPending = false
 
     private val ticker = object : Runnable {
         override fun run() {
@@ -43,7 +44,11 @@ class FollowService : Service() {
             if (seeked) seekPending = true
             main.post { send(force = true) }
         }
-        broadcaster = BleBroadcaster(this) { publishStatus() }
+        broadcaster = BleBroadcaster(
+            this,
+            onChange = { main.post { publishStatus() } },
+            onSubscribed = { main.post { send(force = true) } },
+        )
         startForeground(NOTIFICATION_ID, notification(), ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE)
         if (!broadcaster.start()) status = status.copy(bluetoothProblem = true)
         watcher.start()
@@ -66,6 +71,7 @@ class FollowService : Service() {
 
     private fun send(force: Boolean) {
         val snap = watcher.snapshot()
+        val now = SystemClock.elapsedRealtime()
         if (snap.connected && snap.title != null && snap.mediaId != null) {
             val state = Protocol.State(
                 playing = snap.playing,
@@ -76,16 +82,18 @@ class FollowService : Service() {
                 speed = snap.speed,
                 seq = seq,
             )
-            val now = SystemClock.elapsedRealtime()
             val previous = lastSent
             val changed = previous == null || previous.playing != state.playing || previous.bookId != state.bookId ||
                 previous.trackKey != state.trackKey || previous.speed != state.speed || state.seeked
-            if (force || changed || (state.playing && now - lastSentAt >= SEND_EVERY_MS)) {
-                seq = (seq + 1) and 0xFFFF
-                broadcaster.update(Protocol.encode(state.copy(seq = seq)))
-                lastSent = state
-                lastSentAt = now
-                seekPending = false
+            if (force || changed || resendPending || (state.playing && now - lastSentAt >= SEND_EVERY_MS)) {
+                transmit(state, now)
+            }
+        } else {
+            // Storyteller is gone or holds no book: whatever played last is not playing any more. Without this
+            // the reader would go on turning pages by its own clock.
+            val previous = lastSent
+            if (previous != null && (previous.playing || resendPending)) {
+                transmit(previous.copy(playing = false, seeked = false), now)
             }
         }
         status = status.copy(
@@ -96,6 +104,15 @@ class FollowService : Service() {
             playing = snap.playing,
         )
         publishStatus()
+    }
+
+    private fun transmit(state: Protocol.State, now: Long) {
+        seq = (seq + 1) and 0xFFFF
+        // Not taken by Android (one notification at a time): the next tick sends the state again.
+        resendPending = !broadcaster.update(Protocol.encode(state.copy(seq = seq)))
+        lastSent = state
+        lastSentAt = now
+        if (!resendPending) seekPending = false
     }
 
     private fun publishStatus() {

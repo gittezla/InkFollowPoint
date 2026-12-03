@@ -10,7 +10,7 @@ from inkfollowpoint_convert.epub import TIMETABLE_PATH, ConvertError, convert, p
 from inkfollowpoint_convert.timetable import (book_id, find_sentence, normalize_title, read_timetable,
                                               track_key)
 
-from . import fixture
+from . import fixture, golden
 
 
 class ClockTest(unittest.TestCase):
@@ -38,6 +38,16 @@ class VisibleTextTest(unittest.TestCase):
     def test_ruby_annotation_parentheses_are_not_counted(self):
         x = '<html><body><ruby id="r">漢<rp>(</rp><rt>kan</rt><rp>)</rp></ruby><span id="s">x</span></body></html>'
         self.assertEqual(visible_text_ranges(x.encode("utf-8")), {"r": (0, 4), "s": (4, 5)})
+
+    def test_named_entities_count_like_the_reader(self):
+        # The reader expands the HTML 4 entities and &apos; to one character and keeps any other as written.
+        x = ('<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN" "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">'
+             '<html><body><span id="a">a&hellip;b&mdash;c&apos;d</span><span id="b">&check;</span></body></html>')
+        self.assertEqual(visible_text_ranges(x.encode("utf-8")), {"a": (0, 7), "b": (7, 14)})
+
+    def test_golden_chapter_shared_with_the_firmware(self):
+        # The firmware's host test runs its real chapter parser over the same chapter with the same numbers.
+        self.assertEqual(golden.compute(), golden.EXPECTED)
 
     def test_broken_xhtml_fails(self):
         with self.assertRaises(ConvertError):

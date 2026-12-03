@@ -5,9 +5,9 @@ import posixpath
 import re
 import xml.etree.ElementTree as ET
 import xml.parsers.expat
-from html.entities import html5
 import zipfile
 from dataclasses import dataclass, field
+from html.entities import name2codepoint
 from urllib.parse import unquote
 
 from .timetable import Chapter, Sentence, TimeTable, Track, track_key
@@ -29,6 +29,9 @@ class ConvertError(Exception):
 
 # Elements whose text the reader does not count (CrossPoint VisibleTextUtils::isNonVisibleElement).
 NON_VISIBLE = {"head", "style", "script", "title", "rp"}
+# Named entities the reader expands to one character (CrossPoint htmlEntities.cpp): the HTML 4 set and &apos;.
+# Any other named entity stays as written on the reader, so it counts with its full length.
+KNOWN_ENTITIES = frozenset(name2codepoint) | {"apos"}
 
 
 def visible_text_ranges(xhtml: bytes) -> dict[str, tuple[int, int]]:
@@ -36,8 +39,8 @@ def visible_text_ranges(xhtml: bytes) -> dict[str, tuple[int, int]]:
 
     Counts exactly like the reader's chapter parser (CrossPoint ChapterHtmlSlimParser): Unicode code
     points of all character data inside <body>, outside head/style/script/title/rp, without collapsing
-    white space. HTML named entities count as their expansion, unknown ones as written. The reader finds
-    the page of a sentence from this offset, so both sides must count the same way.
+    white space. The named entities the reader knows count as one character, others as written. The
+    reader finds the page of a sentence from this offset, so both sides must count the same way.
     """
     ranges: dict[str, tuple[int, int]] = {}
     open_ids: list[str | None] = []
@@ -68,7 +71,7 @@ def visible_text_ranges(xhtml: bytes) -> dict[str, tuple[int, int]]:
 
     def default(data: str) -> None:
         if len(data) >= 3 and data[0] == "&" and data[-1] == ";":
-            text(html5.get(data[1:], data))
+            text("x" if data[1:-1] in KNOWN_ENTITIES else data)
 
     parser = xml.parsers.expat.ParserCreate()
     parser.StartElementHandler = start
