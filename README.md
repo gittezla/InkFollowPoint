@@ -40,7 +40,7 @@ inkfollowpoint-convert                           ▼
 | Time table format | [docs/timetable-format.md](docs/timetable-format.md) | version 2 |
 | Phone to reader protocol | [docs/protocol.md](docs/protocol.md) | version 1 |
 | Companion app for Android | [companion/](companion/) | 0.4.0; 0.3.1 tested with a reader |
-| Reader firmware (CrossPoint fork) | separate repository | page following and underlining tested on a device; mark styles: build, untested |
+| Reader firmware (CrossPoint fork) | separate repository | page following and the mark styles tested on a device (X4 Pro) |
 
 ## inkfollowpoint-convert
 
@@ -95,7 +95,8 @@ access, and it offers one Bluetooth LE service that the reader connects to.
    permission. A permanent notification shows while it runs.
 3. Play the book in Storyteller. The app shows the book, the audio file, the position and speed, whether a
    reader is connected, when the last message went out, and the book id the reader compares with its book.
-   It can start and pause the audiobook, and it sets how the reader marks the spoken text.
+   It can start and pause the audiobook, jump 15 seconds back or forward, open Storyteller, and it sets how
+   the reader marks the spoken text.
 
 Build it yourself with JDK 17 and Gradle 8.11:
 
