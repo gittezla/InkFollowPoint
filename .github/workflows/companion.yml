@@ -25,7 +25,18 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.11.1"
+      # Android refuses to update an app whose signing key changed. Debug builds are signed with a key the build
+      # creates when none exists, so it is kept between runs (not in the repository). If the cache is ever lost,
+      # the next build has a new key and has to be installed fresh once. Releases will get a real key.
+      - name: Keep the debug signing key between runs
+        if: github.event_name != 'pull_request'
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: companion-debug-keystore-v1
       - run: gradle -p companion --no-daemon testDebugUnitTest lintDebug assembleDebug
+      - name: Signing key fingerprint
+        run: keytool -list -v -keystore ~/.android/debug.keystore -storepass android | grep "SHA256:"
       - uses: actions/upload-artifact@v4
         with:
           name: inkfollowpoint-companion-debug
