@@ -42,10 +42,17 @@ jobs:
             printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$keystore"
             echo "IFP_DRY_RUN=false" >> "$GITHUB_ENV"
           else
-            # Test run: a key that exists only in this run, with a password that protects nothing.
-            keytool -genkeypair -storetype pkcs12 -keystore "$keystore" -storepass throwaway-test-key \
-              -keypass throwaway-test-key -alias inkfollowpoint -keyalg RSA -keysize 4096 -validity 1 \
-              -dname "CN=InkFollowPoint test"
+            # Test run: a key that exists only in this run, with a password that protects nothing. It is made
+            # with the same OpenSSL commands as the real key (docs/development.md#releases), so the test also
+            # shows that Gradle can sign with such a file.
+            cd "$RUNNER_TEMP"
+            openssl req -x509 -newkey rsa:4096 -sha256 -days 1 -nodes -subj "/CN=InkFollowPoint test" \
+              -keyout test-key.pem -out test-cert.pem
+            openssl pkcs12 -export -name inkfollowpoint -inkey test-key.pem -in test-cert.pem \
+              -out release.p12 -passout pass:throwaway-test-key
+            openssl base64 -A -in release.p12 | base64 -d | cmp - release.p12
+            rm test-key.pem test-cert.pem
+            cd "$GITHUB_WORKSPACE"
             echo "IFP_DRY_RUN=true" >> "$GITHUB_ENV"
           fi
           echo "IFP_RELEASE_KEYSTORE=$keystore" >> "$GITHUB_ENV"
