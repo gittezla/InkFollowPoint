@@ -57,6 +57,8 @@ All notable changes to this project. Dates are in YYYY-MM-DD.
   play or pause, stop following); a Quick Settings tile that switches following on and off; a sleep timer
   that pauses the audiobook after 15 to 60 minutes or at the end of the audio file that is playing. Built
   and unit-tested, not yet tried on a phone.
+- Companion app 0.5.1: while the gray background is chosen, a note under the styles says that letters of
+  the previous page can show through it on the reader. The style stays; nothing else changes.
 - Firmware (separate repository), built and not yet tested on a device:
   - The reader lays out the first pages of the next chapter while the current one is read, so the change of
     chapter does not wait for the layout.

@@ -58,6 +58,7 @@
     <string name="style_bar">Bar in the margin</string>
     <string name="style_frame">Frame</string>
     <string name="style_gray">Gray background</string>
+    <string name="gray_hint">On the screen of the reader, letters of the previous page can show through the gray. The other styles do not have this.</string>
     <string name="style_off">None, only turn pages</string>
     <string name="label_mark_length">Length</string>
     <string name="length_sentence">Whole sentence</string>

@@ -207,7 +207,7 @@ following on and off; add it once through the pencil in the Quick Settings.
 | --- | --- |
 | Line under the text | A line under every line of the spoken text. The calmest style, and the default. |
 | Frame | A frame around the spoken text, one per text line. |
-| Gray background | The spoken text on gray, like a text marker. |
+| Gray background | The spoken text on gray, like a text marker. Letters of the previous page can show through the gray; the app says so when you choose it. |
 | Bar in the margin | A bar in the left margin next to the lines that hold the spoken text. |
 | None, only turn pages | No mark. The reader only turns the pages. |
 
@@ -524,7 +524,7 @@ the details, the limits of a fake phone and what could be added (a shared key, p
 | Converter `inkfollowpoint-convert` | [convert/](convert/) | 0.2.1 | Works on readaloud EPUBs from Storyteller 2.14. |
 | Time table format | [docs/timetable-format.md](docs/timetable-format.md) | 2 | Stable for now; readers refuse other versions. |
 | Phone to reader protocol | [docs/protocol.md](docs/protocol.md) | 1 | Stable for now. |
-| Companion app for Android | [companion/](companion/) | 0.5.0 | 0.3.1 tested with a reader. Built and unit-tested, not yet tried on a phone: the buttons of 0.4.0 (15 seconds back and forward, Open Storyteller) and everything new in 0.5.0 (timing slider, notification buttons, Quick Settings tile, sleep timer). |
+| Companion app for Android | [companion/](companion/) | 0.5.1 | 0.3.1 tested with a reader. Built and unit-tested, not yet tried on a phone: the buttons of 0.4.0 (15 seconds back and forward, Open Storyteller) and everything new in 0.5.0 and 0.5.1 (timing slider, notification buttons, Quick Settings tile, sleep timer, the note under the gray background). |
 | Reader firmware (CrossPoint fork) | separate repository | based on CrossPoint 2.1.0-rc | Page following and the mark styles tested on a device (X4 Pro). In the gray background, letters of the previous page show through, as a dot pattern and, in a first test, as the panel's own gray too. Built, with host tests where they apply, and not yet tested on a device: the next chapter laid out ahead, leaving a phone that plays another book, the settings without the online update. |
 
 Known limits:

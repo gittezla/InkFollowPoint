@@ -129,10 +129,13 @@ class MainActivity : Activity() {
             R.id.style_off to MarkSettings.STYLE_OFF,
         )
         val styleGroup = findViewById<RadioGroup>(R.id.mark_style)
+        val grayHint = findViewById<TextView>(R.id.gray_hint)
         val current = MarkSettings.style(this)
         styleGroup.check(styleIds.entries.first { it.value == current }.key)
+        grayHint.visibility = if (current == MarkSettings.STYLE_GRAY) View.VISIBLE else View.GONE
         styleGroup.setOnCheckedChangeListener { _, id ->
             styleIds[id]?.let { MarkSettings.setStyle(this, it) }
+            grayHint.visibility = if (id == R.id.style_gray) View.VISIBLE else View.GONE
             FollowService.markSettingsChanged()
         }
 

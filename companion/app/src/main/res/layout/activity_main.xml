@@ -253,6 +253,16 @@
             </RadioGroup>
 
             <TextView
+                android:id="@+id/gray_hint"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="@string/gray_hint"
+                android:textColor="?android:attr/textColorSecondary"
+                android:textSize="12sp"
+                android:visibility="gone" />
+
+            <TextView
                 style="@style/Label"
                 android:layout_width="match_parent"
                 android:layout_marginTop="14dp"

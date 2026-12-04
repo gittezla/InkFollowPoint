@@ -110,7 +110,7 @@ yet, or Android does not let the tile start the service, the tile opens the app 
 | --- | --- |
 | Line under the text | A line under every line of the spoken text. The calmest style, and the default. |
 | Frame | A frame around the spoken text, one per text line. |
-| Gray background | The spoken text on gray, like a text marker. |
+| Gray background | The spoken text on gray, like a text marker. Letters of the previous page can show through the gray; the app says so when you choose it. |
 | Bar in the margin | A bar in the left margin next to the lines that hold the spoken text. Nothing is drawn into the text. |
 | None, only turn pages | No mark. The reader only turns the pages. |
 
@@ -147,7 +147,8 @@ mode, the gray is the screen's own gray. In every other case (dark mode, anti-al
 pattern of black dots. In the dot pattern, letters of the previous page can sometimes show through as white
 shapes, and in a first test they showed through the screen's own gray as well. If that bothers you, set the
 reader's "Refresh Frequency" to 1 page, or choose another style: the line, the frame and the bar do not
-have the problem.
+have the problem. The gray background stays in the app as it is; since 0.5.1 the app shows a note about
+this under the styles while the gray background is chosen.
 
 ## While you listen
 
