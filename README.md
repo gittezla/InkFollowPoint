@@ -117,15 +117,20 @@ app as in [docs/development.md](docs/development.md#companion-app), the firmware
 
 ### 1. Put the firmware on the reader
 
-The InkFollowPoint firmware is CrossPoint with one addition. Installing it is an ordinary CrossPoint update
-from the SD card; books, settings and reading positions stay where they are. Your reader must already run
-CrossPoint; if it still runs the firmware it came with, install CrossPoint first as the
-[CrossPoint project](https://github.com/crosspoint-reader/crosspoint-reader) describes, then continue here.
+The InkFollowPoint firmware is CrossPoint with one addition. It is the same kind of file as CrossPoint's own
+firmware and is installed the same ways; books, settings and reading positions stay where they are.
 
-1. Copy both `.bin` files, InkFollowPoint and CrossPoint, to the reader's SD card.
-2. On the reader open Settings, General, "SD Card Firmware Update", choose the InkFollowPoint file and
-   confirm. The reader checks the file, writes it and restarts. Do not switch it off meanwhile.
-3. Leave the CrossPoint file on the card. To go back, install it the same way.
+- **Your reader runs CrossPoint:** copy both `.bin` files, InkFollowPoint and CrossPoint, to the SD card. On
+  the reader open Settings, General, "SD Card Firmware Update", choose the InkFollowPoint file and confirm.
+  The reader checks the file, writes it and restarts. Leave the CrossPoint file on the card; to go back,
+  install it the same way. This is the tested way.
+- **Your reader runs the firmware it came with:** connect it by USB-C, open CrossPoint's web installer at
+  [crosspointreader.com/#flash-tools](https://crosspointreader.com/#flash-tools) in Chrome or Edge, choose
+  "Xteink X4Pro", then "Custom .bin", and pick the InkFollowPoint file.
+- **Your reader is locked against USB** (some readers from third-party shops): CrossPoint's unlock tool only
+  supports the official CrossPoint. Install that first, then InkFollowPoint from the SD card as above.
+
+All three ways, step by step: [docs/setup.md](docs/setup.md#2-put-the-firmware-on-the-reader).
 
 ### 2. Convert a book
 

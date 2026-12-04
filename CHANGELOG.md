@@ -32,6 +32,10 @@ All notable changes to this project. Dates are in YYYY-MM-DD.
 - The setup guides say plainly which three files you need and where they come from: the app and the firmware
   from the Releases page, the converter from the source code of the release. The converter steps start from
   where the readaloud EPUB lies and what Python needs on Windows.
+- Installing the firmware: the guides no longer ask for CrossPoint first. The file goes on the same ways as
+  CrossPoint's own: from the SD card on a reader with CrossPoint (tested), over USB with CrossPoint's web
+  installer ("Custom .bin") on a reader with the firmware it came with, and on a reader locked against USB
+  through the official CrossPoint first, because the unlock tool only supports that.
 - The remaining places that waited for pictures (P1, P3, P8 to P11, S1, S3 to S8) were dropped; the
   documentation is complete without them. `docs/media/README.md` now lists what is there and the rules for
   new pictures, among them: no metadata, no notifications, no wallpaper.

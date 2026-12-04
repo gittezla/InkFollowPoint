@@ -20,9 +20,8 @@ The whole first start in one take, as described in step 6. The book is *The Stra
 
 ## 1. Check what you have
 
-- An **Xteink X4 Pro** that runs CrossPoint. If yours still runs the firmware it came with, read
-  [Coming from the original firmware](#coming-from-the-original-firmware) first. A card reader for the
-  computer helps.
+- An **Xteink X4 Pro**, with CrossPoint or with the firmware it came with; step 2 says what to do in
+  either case. A card reader for the computer helps.
 - A phone with **Android 12 or newer**.
 - A running **Storyteller server** and the **Storyteller app** on the phone, with at least one book that
   Storyteller has aligned ("synced"). How to set Storyteller up is in the
@@ -46,53 +45,62 @@ There is no release yet. Until the first one, build the app as in
 
 ## 2. Put the firmware on the reader
 
-The InkFollowPoint firmware is CrossPoint with one addition, follow mode. Installing it is an ordinary
-CrossPoint update from the SD card. Your books, settings and reading positions stay where they are.
+The InkFollowPoint firmware is CrossPoint with one addition, follow mode. It is the same kind of file as
+CrossPoint's own firmware and is installed the same ways. Your books, settings and reading positions stay
+where they are.
 
-You need two files:
+Download two files:
 
 - the **InkFollowPoint firmware** for the X4 Pro, `inkfollowpoint-<version>-x4pro.bin`, from the release.
 - the **official CrossPoint firmware** for the X4 Pro, from CrossPoint's
-  [releases](https://github.com/crosspoint-reader/crosspoint-reader/releases). This is your way back. The
-  version you ran until now is a good choice.
+  [releases](https://github.com/crosspoint-reader/crosspoint-reader/releases). This is your way back.
 
-Then:
+Which way to take depends on what your reader runs now:
+
+| Your reader runs | Take |
+| --- | --- |
+| CrossPoint | [A: from the SD card](#a-from-crosspoint-over-the-sd-card) |
+| the firmware it came with, bought from xteink.com | [B: over USB with the web installer](#b-over-usb-with-the-web-installer) |
+| the firmware it came with, bought elsewhere and locked against USB | [C: CrossPoint first](#c-a-reader-locked-against-usb) |
+
+### A. From CrossPoint, over the SD card
 
 1. Copy both files to the SD card, anywhere you will find them again.
 2. Put the card into the reader and open Settings, General, "SD Card Firmware Update".
 3. Choose the InkFollowPoint file and confirm. The reader checks the file, writes it and restarts. Do not
    switch it off while it writes.
-4. Leave the CrossPoint file on the card.
+4. Leave the CrossPoint file on the card. To go back, install it the same way.
 
-A newer InkFollowPoint build is installed the same way. The settings of InkFollowPoint have no "Check for
-Updates": CrossPoint's online update would fetch CrossPoint's own release and replace InkFollowPoint with
-it, so the fork leaves that entry out.
+This is the way that has been tested. A newer InkFollowPoint build is installed the same way.
 
-### Coming from the original firmware
+### B. Over USB with the web installer
 
-InkFollowPoint is a CrossPoint build: the same kind of file, installed the same way. In principle, every way
-that brings CrossPoint onto a reader works for it too. The recommended way is still two steps:
+This is the way the CrossPoint project describes for its own builds, and it takes any CrossPoint file.
 
-1. Install the official CrossPoint, the way the
-   [CrossPoint project](https://github.com/crosspoint-reader/crosspoint-reader) describes for your device.
-   Readers from third-party shops can be locked against flashing over USB; for those the CrossPoint project
-   offers its own ways, among them a tool that serves its official builds through the reader's update
-   channel.
-2. From the running CrossPoint, install InkFollowPoint from the SD card as described above.
+1. Connect the reader to the computer with a USB-C cable that carries data, and wake it up.
+2. Open [crosspointreader.com/#flash-tools](https://crosspointreader.com/#flash-tools) in a browser that can
+   talk to USB devices, such as Chrome or Edge.
+3. Choose the device "Xteink X4Pro", then "Custom .bin", and pick the InkFollowPoint file.
 
-The reasons:
+The way back is the same page with an official CrossPoint release. With InkFollowPoint this way has not been
+tried yet, because the test device is locked against USB (see C).
 
-- It is the only way that has been tested. Installing InkFollowPoint straight from the original firmware has
-  not been tried.
-- On a locked reader, the step away from the original firmware is the one with the least room for mistakes.
-  The CrossPoint project warns that other firmware on such a device can leave it without a way back. Take
-  that step with the official build.
-- Afterwards you know that CrossPoint runs on your reader, and you have its file on the card as the way
-  back.
+### C. A reader locked against USB
 
-### Good to know before you start
+Some readers from third-party shops cannot be flashed over USB. For those the CrossPoint project has the
+"Xteink Unlocker" on [crosspointreader.com](https://crosspointreader.com/#unlock-tool). It supports only the
+official CrossPoint builds, and the CrossPoint project warns that other firmware on a locked reader can leave
+it without a way back. So take two steps:
 
+1. Install the official CrossPoint with the unlocker, as the CrossPoint project describes.
+2. From the running CrossPoint, install InkFollowPoint from the SD card (way A).
 
+That is how the test device got InkFollowPoint.
+
+### Good to know
+
+- The settings of InkFollowPoint have no "Check for Updates": CrossPoint's online update would fetch
+  CrossPoint's own release and replace InkFollowPoint with it. Updates come from the SD card.
 - The firmware is built for the X4 Pro only. The reader refuses a file for another device ("Firmware is for
   a different device").
 - There is no automatic way back. If the new firmware does not suit you, you install the CrossPoint file the
