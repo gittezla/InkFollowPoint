@@ -14,8 +14,9 @@ What the rest of this page explains, in 28 seconds ([with sound](media/demo-foll
 with the voice, the first page turn is a fast refresh, the second a full one. The book is *The Strange Case of Dr. Jekyll and Mr. Hyde* (Project Gutenberg), read by Kristin Hughes
 for LibriVox.
 
-> **Media to add [V5], video `media/demo-jump.gif`:** a jump: tap "+15 s" a few times or pick another
-> chapter in Storyteller, and the reader lands on the new page. Shows the path "seek, message, lookup, page".
+![A jump: "+15 s" tapped in the app, and the reader turns to the new page](media/demo-jump.gif)
+
+A jump: "+15 s" tapped a few times in the app, and the reader lands on the new page. This is the path "seek, message, lookup, page".
 
 ## How the fork differs from CrossPoint
 

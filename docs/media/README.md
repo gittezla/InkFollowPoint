@@ -170,16 +170,16 @@ page. All of it fits into one sitting of about an hour:
 - [x] V1 `demo-follow.gif` and `demo-follow.mp4` (28 s, portrait, cropped to the two devices; mark style "Frame",
   about six words; two page turns; the GIF is 600 pixels wide at 6 frames a second, the MP4 carries the sound
   and no metadata of the phone)
-- [ ] V3 `demo-start.gif`
-- [ ] V4 `demo-mark-styles.gif`
-- [ ] V5 `demo-jump.gif`
+- [x] V3 `demo-start.gif` (portrait, two app switches cut out)
+- [x] V4 `demo-mark-styles.gif` (portrait; a notification of another app is covered for five seconds)
+- [x] V5 `demo-jump.gif` (portrait; "+15 s" only, no chapter change)
 - [ ] P1 `reader-sd-update.jpg`
-- [ ] P2 `reader-menu.jpg`
+- [x] P2 `reader-menu.jpg`
 - [ ] P3 `reader-notes.jpg`
-- [ ] P4 `mark-underline.jpg`
-- [ ] P5 `mark-frame.jpg`
-- [ ] P6 `mark-gray.jpg`
-- [ ] P7 `mark-bar.jpg`
+- [x] P4 `mark-underline.jpg`
+- [x] P5 `mark-frame.jpg`
+- [x] P6 `mark-gray.jpg`
+- [x] P7 `mark-bar.jpg` (P4 to P7 also as `mark-styles.jpg`)
 - [ ] `mark-styles.jpg`, put together from P4 to P7
 - [ ] P8 `mark-short.jpg`
 - [ ] P9 `mark-gray-closeup.jpg`

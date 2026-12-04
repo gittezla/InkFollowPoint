@@ -50,8 +50,9 @@ The documents in [docs/](docs/) go deeper into single parts; you do not need the
 - **Your reader stays your reader.** The firmware adds one menu entry, "Follow Audiobook", and changes nothing
   else. Going back to plain CrossPoint is one firmware update from the SD card.
 
-> **Media to add [P4 to P7], picture `docs/media/mark-styles.jpg`:** the four mark styles side by side (line,
-> frame, gray background, bar in the margin), put together from the four close-ups P4 to P7.
+<img src="docs/media/mark-styles.jpg" alt="The same sentence on the reader in four mark styles: line under the text, frame, gray background, bar in the margin">
+
+The four mark styles on the same sentence: line under the text, frame, gray background, bar in the margin.
 
 ## What you need
 
@@ -165,11 +166,11 @@ The app right after the first start, before **Start following**.
 The reader shows "Waiting for the phone" and, a few seconds later, "Phone connected". It jumps to the page
 the voice is on and marks the sentence.
 
-> **Media to add [V3], video `docs/media/demo-start.gif`:** these three steps in one take, from "Start
-> following" in the app to the first marked sentence on the reader. About 40 seconds.
+![The first start: following on in the app, the book playing in Storyteller, "Follow Audiobook" on the reader, and the reader marks the sentence](docs/media/demo-start.gif)
 
-> **Media to add [P2], photo `docs/media/reader-menu.jpg`:** the reader menu with the entry "Follow
-> Audiobook".
+These steps in one take: following on in the app, the book playing in Storyteller, "Follow Audiobook" on the reader, and the reader marks the sentence that Storyteller highlights. Two short pieces where the phone switches apps are cut out.
+
+<img src="docs/media/reader-menu.jpg" width="300" alt="The reader menu of a book with the entry Follow Audiobook set to On">
 
 ## Using it
 
@@ -222,8 +223,7 @@ are turned but get no mark, because repainting them takes too long.
 **Timing.** If the mark lags behind the voice or runs ahead of it, the slider under the styles moves it up
 to two seconds earlier or later, in steps of a tenth of a second. Page turns move with it.
 
-> **Media to add [V4], video `docs/media/demo-mark-styles.gif`:** the phone and the reader in one picture;
-> tap through the styles in the app and show the reader change each time. About 30 seconds.
+![Tapping through the mark styles in the app while the reader changes the mark each time](docs/media/demo-mark-styles.gif)
 
 > **Media to add [P8], photo `docs/media/mark-short.jpg`:** a long sentence with the short mark in its middle.
 
@@ -243,8 +243,7 @@ to two seconds earlier or later, in steps of a tenth of a second. Page turns mov
 - **Ending:** choose "Follow Audiobook" again, or just stop listening. After ten minutes without news from
   the phone the reader switches follow mode off.
 
-> **Media to add [V5], video `docs/media/demo-jump.gif`:** a jump: tap "+15 s" a few times or pick another
-> chapter in Storyteller, and the reader lands on the new page.
+![A jump: "+15 s" tapped in the app, and the reader turns to the new page and marks the sentence](docs/media/demo-jump.gif)
 
 ### Notes on the reader
 

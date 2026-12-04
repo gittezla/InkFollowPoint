@@ -119,12 +119,13 @@ yet, or Android does not let the tile start the service, the tile opens the app 
 | Bar in the margin | A bar in the left margin next to the lines that hold the spoken text. Nothing is drawn into the text. |
 | None, only turn pages | No mark. The reader only turns the pages. |
 
-> **Media to add [P4 to P7], photos `media/mark-underline.jpg`, `media/mark-frame.jpg`, `media/mark-gray.jpg`,
-> `media/mark-bar.jpg`:** one close-up per style (P4 line, P5 frame, P6 gray background, P7 bar in the
-> margin), always the same paragraph and the same sentence, so they can be compared.
+<img src="media/mark-underline.jpg" width="24%" alt="Mark style: line under the text"> <img src="media/mark-frame.jpg" width="24%" alt="Mark style: frame"> <img src="media/mark-gray.jpg" width="24%" alt="Mark style: gray background"> <img src="media/mark-bar.jpg" width="24%" alt="Mark style: bar in the margin">
 
-> **Media to add [V4], video `media/demo-mark-styles.gif`:** the phone and the reader in one picture; tap
-> through the styles in the app and show the reader change each time. About 30 seconds.
+Line under the text, frame, gray background, bar in the margin: the same sentence in each style.
+
+![Tapping through the mark styles in the app while the reader changes the mark each time](media/demo-mark-styles.gif)
+
+The styles tapped one after the other while the book plays; the reader changes the mark each time.
 
 **Length.** "Whole sentence" marks the sentence that is being spoken. "About six words" marks only the part
 of the sentence the voice is in, and moves through the sentence. That place is an estimate: the book has

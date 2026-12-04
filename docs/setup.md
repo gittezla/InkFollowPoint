@@ -14,8 +14,9 @@ The steps:
 
 and, whenever you want, [the way back to plain CrossPoint](#going-back-to-plain-crosspoint).
 
-> **Media to add [V3], video `media/demo-start.gif`:** the whole first start in one take, as described in
-> step 6. The same clip as in the README.
+![The first start in one take: following on in the app, the book playing in Storyteller, "Follow Audiobook" on the reader, and the reader marks the sentence](media/demo-start.gif)
+
+The whole first start in one take, as described in step 6. The book is *The Strange Case of Dr. Jekyll and Mr. Hyde* (Project Gutenberg), read by Kristin Hughes for LibriVox.
 
 ## 1. Check what you have
 
@@ -186,7 +187,7 @@ drag the tile up). It switches following on and off without opening the app; see
 4. The reader shows "Waiting for the phone" and, a few seconds later, "Phone connected". It jumps to the page
    the voice is on and marks the sentence.
 
-> **Media to add [P2], photo `media/reader-menu.jpg`:** the reader menu with the entry "Follow Audiobook".
+<img src="media/reader-menu.jpg" width="300" alt="The reader menu of a book with the entry Follow Audiobook set to On">
 
 > **Media to add [S4], screenshot `media/app-following.png`:** the app with everything green: "Active",
 > "Playing", "1 reader connected", three ticked steps.
