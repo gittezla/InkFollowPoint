@@ -16,7 +16,12 @@ waits for the reader for as long as following is on.
 To end it, choose "Follow Audiobook" on the reader again, or just stop listening: ten minutes without news
 from the phone about this book, and the reader switches follow mode off by itself.
 
-> **Media to add [V1], video `media/demo-follow.gif`:** a normal session, the same clip as in the README.
+![The reader next to the phone: a frame on the reader follows the words the audiobook speaks, and the page turns by itself](media/demo-follow.gif)
+
+A normal session, 28 seconds, here without sound ([with sound](media/demo-follow.mp4)): the phone on the
+right plays the audiobook, the reader on the left marks the spoken words with a frame and turns two pages
+by itself. The book is *The Strange Case of Dr. Jekyll and Mr. Hyde* (Project Gutenberg), read by Kristin Hughes
+for LibriVox.
 
 ## The app screen
 

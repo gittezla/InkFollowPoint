@@ -22,6 +22,9 @@ All notable changes to this project. Dates are in YYYY-MM-DD.
   (`docs/architecture.md`, `docs/converter.md`, `docs/companion-app.md`, `docs/firmware.md`,
   `docs/development.md`). Places that still need a picture or a video are marked in the text and listed in
   `docs/media/README.md`.
+- The first recording, V1: the reader next to the phone, following an audiobook over two page turns
+  (`docs/media/demo-follow.gif`, and `demo-follow.mp4` with sound). It stands at the top of the README and
+  in the usage and firmware documents.
 - `docs/bluetooth.md`: how the Bluetooth link works, explained without assuming knowledge of Bluetooth.
   `docs/firmware.md` now lists how the fork differs from CrossPoint, file by file with line counts. The
   pictures and videos the documentation waits for are numbered (V1 to V5, P1 to P11, S1 to S8). V1
@@ -78,6 +81,9 @@ All notable changes to this project. Dates are in YYYY-MM-DD.
     they also go to the serial log: the size of the table, free memory when follow mode
     starts and when Bluetooth is up, the unused part of the Bluetooth task's stack, and the battery level
     at the start and the end of a session.
+- Firmware (separate repository): the version the reader shows now names the commit of the fork that was
+  built (`2.1.0-rc+ifp-` and seven characters), not the commit of CrossPoint it is based on. Before, every
+  build showed the same version.
 - Firmware (separate repository): mark styles tested on a device. On the X4 Pro the gray background is now
   the panel's own gray instead of a dot pattern, which showed letters of the previous page in white. First
   device test of the new gray: letters of the previous page show through it too.

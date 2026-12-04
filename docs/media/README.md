@@ -72,7 +72,7 @@ are published is decided when the repository becomes public.
 
 | No. | Raw file | File in this folder | Used in | Length |
 | --- | --- | --- | --- | --- |
-| V1 | `V1.mp4` | `demo-follow.gif` | README (top), usage, firmware | 20 to 30 s |
+| V1 | `V1.mp4` | `demo-follow.gif`, and `demo-follow.mp4` with sound | README (top), usage, firmware | 20 to 30 s |
 | V2 | `V2.mp4` | `demo-firmware-update.gif` | README, setup | about 30 s |
 | V3 | `V3.mp4` | `demo-start.gif` | README, setup, bluetooth | about 40 s |
 | V4 | `V4.mp4` | `demo-mark-styles.gif` | README, usage | about 30 s |
@@ -175,7 +175,9 @@ page. All of it fits into one sitting of about an hour:
 
 ## Open list
 
-- [ ] V1 `demo-follow.gif`
+- [x] V1 `demo-follow.gif` and `demo-follow.mp4` (28 s, portrait, cropped to the two devices; mark style "Frame",
+  about six words; two page turns; the GIF is 600 pixels wide at 6 frames a second, the MP4 carries the sound
+  and no metadata of the phone)
 - [ ] V2 `demo-firmware-update.gif`
 - [ ] V3 `demo-start.gif`
 - [ ] V4 `demo-mark-styles.gif`

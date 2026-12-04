@@ -5,10 +5,13 @@ Listen to an audiobook and read along on an e-ink reader. Your phone plays the a
 based on [CrossPoint](https://github.com/crosspoint-reader/crosspoint-reader), follows the voice: it turns to
 the right page by itself and marks the sentence that is being spoken. The reader plays no sound of its own.
 
-> **Media to add [V1], video `docs/media/demo-follow.gif`:** the reader next to the phone, the audiobook
-> audible, the line under the text moving from sentence to sentence and one page turning by itself. 20 to 30 seconds. This is
-> the first thing a visitor sees. Details for every picture and video are in
-> [docs/media/README.md](docs/media/README.md).
+![The reader next to the phone: a frame on the reader follows the words the audiobook speaks, and the page turns by itself](docs/media/demo-follow.gif)
+
+28 seconds of a normal session, here without sound; [the same clip with sound](docs/media/demo-follow.mp4)
+lets you hear the sentence that is marked. On the right the phone plays the audiobook in Storyteller, which
+highlights the sentence in yellow. On the left the reader marks the words being spoken with a frame and
+turns two pages by itself. The book is *The Strange Case of Dr. Jekyll and Mr. Hyde* (Project Gutenberg), read by Kristin Hughes
+for LibriVox.
 
 > **Status: early work in progress.** Everything described here has run on one device, an Xteink X4 Pro, and
 > has had first successful tests there. There are no releases yet, and nothing is ready for everyday use.

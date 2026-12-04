@@ -8,8 +8,11 @@ and ported without reading the code first.
 What follow mode looks like from the outside is in [usage.md](usage.md). The data it works on is specified
 in [timetable-format.md](timetable-format.md) and [protocol.md](protocol.md).
 
-> **Media to add [V1], video `media/demo-follow.gif`:** the reader following, the same clip as in the
-> README. A reader of this page should have seen the behaviour before reading how it is made.
+![The reader next to the phone: a frame on the reader follows the words the audiobook speaks, and the page turns by itself](media/demo-follow.gif)
+
+What the rest of this page explains, in 28 seconds ([with sound](media/demo-follow.mp4)): the mark moves
+with the voice, the first page turn is a fast refresh, the second a full one. The book is *The Strange Case of Dr. Jekyll and Mr. Hyde* (Project Gutenberg), read by Kristin Hughes
+for LibriVox.
 
 > **Media to add [V5], video `media/demo-jump.gif`:** a jump: tap "+15 s" a few times or pick another
 > chapter in Storyteller, and the reader lands on the new page. Shows the path "seek, message, lookup, page".
@@ -375,7 +378,7 @@ during every session and gives them out in two ways.
 top folder of the SD card. From then on every follow session appends a few lines to it when it ends:
 
 ```
-InkFollowPoint 2.1.0-rc+ifp-a2b0d48: follow session of 62 min
+InkFollowPoint 2.1.0-rc+ifp-3b5543e: follow session of 62 min
   time table: 44133 bytes, 1241 sentences, ready in 180 ms
   free memory at start: 181234 bytes internal, 7012345 bytes PSRAM
   Bluetooth: took 51234 bytes of internal memory, largest free block then 65536 bytes
@@ -427,12 +430,14 @@ used`.
 The fork builds like CrossPoint, with PlatformIO:
 
 ```sh
-CROSSPOINT_RC_HASH=ifp-a2b0d48 pio run -e x4pro-gh_release_rc
+CROSSPOINT_RC_HASH="ifp-$(git rev-parse --short=7 HEAD)" pio run -e x4pro-gh_release_rc
 # result: .pio/build/x4pro-gh_release_rc/firmware.bin
 ```
 
-`CROSSPOINT_RC_HASH` ends up in the version the reader shows; `ifp-` plus the CrossPoint commit the fork is
-based on makes a build recognisable.
+`CROSSPOINT_RC_HASH` ends up in the version the reader shows (in the settings and under "About"): `ifp-` plus
+the commit of the fork that was built, for example `2.1.0-rc+ifp-3b5543e`. That way the reader itself says
+which build it runs. Earlier builds all carried the commit of CrossPoint they are based on, `ifp-a2b0d48`,
+and could not be told apart on the device.
 
 The host tests:
 
