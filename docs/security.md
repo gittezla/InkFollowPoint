@@ -125,16 +125,18 @@ and the commands are play, pause and seek.
 
 ## Installing
 
-Until there are releases, the app is a debug build from CI and the firmware a build of the fork.
+Each release carries the app signed with a release key, the firmware file, and a file `SHA256SUMS.txt` with
+the checksums of both. The first release is being prepared.
 
+- The release key of the app lives only with the maintainer and, encrypted, in the repository's secrets; the
+  release workflow uses it and deletes its copy afterwards. Android installs an update only if it carries the
+  same key as the installed app.
+- Test builds of the app from CI are signed with a different, debug key that lives in CI. Anyone who can
+  write to the repository can produce such a build. Use the APK from a release.
 - The reader installs any firmware file you choose from the SD card; it checks that the file is a firmware,
-  not who made it. Install only builds you made or trust.
+  not who made it. Compare the checksum with `SHA256SUMS.txt`, and install only builds you made or trust.
 - CrossPoint's online update is not offered. It would fetch CrossPoint's release and replace InkFollowPoint
-  without saying so, and there is no InkFollowPoint release it could point at instead.
-- Debug builds of the app are signed with a key that lives in CI, not with a release key. Anyone who can
-  write to the repository can produce an update for it.
-
-Release signing and checksums are a condition for publishing builds, not something that exists today.
+  without saying so.
 
 ## What you can do today
 

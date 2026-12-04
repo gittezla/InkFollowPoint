@@ -1,0 +1,83 @@
+name: Release
+
+# A tag "v*" builds the companion app with the release key and opens a draft release with it. The firmware
+# file is added to the draft by hand, the draft is checked, then published. See docs/development.md#releases.
+#
+# A push to main that changes this file runs the same build as a test, with a throwaway key and without a
+# release, so the workflow can be checked before the real key exists.
+
+on:
+  push:
+    tags: ["v*"]
+    branches: [main]
+    paths: [".github/workflows/release.yml"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.11.1"
+
+      - name: Release key from the repository secrets
+        env:
+          KEYSTORE_BASE64: ${{ secrets.IFP_RELEASE_KEYSTORE_BASE64 }}
+          KEY_PASSWORD: ${{ secrets.IFP_RELEASE_PASSWORD }}
+        run: |
+          keystore="$RUNNER_TEMP/release.p12"
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            if [[ -z "$KEYSTORE_BASE64" || -z "$KEY_PASSWORD" ]]; then
+              echo "::error::The secrets IFP_RELEASE_KEYSTORE_BASE64 and IFP_RELEASE_PASSWORD are not set."
+              exit 1
+            fi
+            printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$keystore"
+            echo "IFP_DRY_RUN=false" >> "$GITHUB_ENV"
+          else
+            # Test run: a key that exists only in this run, with a password that protects nothing.
+            keytool -genkeypair -storetype pkcs12 -keystore "$keystore" -storepass throwaway-test-key \
+              -keypass throwaway-test-key -alias inkfollowpoint -keyalg RSA -keysize 4096 -validity 1 \
+              -dname "CN=InkFollowPoint test"
+            echo "IFP_DRY_RUN=true" >> "$GITHUB_ENV"
+          fi
+          echo "IFP_RELEASE_KEYSTORE=$keystore" >> "$GITHUB_ENV"
+
+      - name: Test and build the app
+        run: gradle -p companion --no-daemon testDebugUnitTest assembleRelease
+        env:
+          IFP_PROJECT_URL: ${{ github.server_url }}/${{ github.repository }}
+          IFP_RELEASE_PASSWORD: ${{ startsWith(github.ref, 'refs/tags/') && secrets.IFP_RELEASE_PASSWORD || 'throwaway-test-key' }}
+
+      - name: Name, check and count the APK
+        run: |
+          version=$(sed -n 's/^ *versionName = "\(.*\)"$/\1/p' companion/app/build.gradle.kts)
+          test -n "$version"
+          mkdir dist
+          cp companion/app/build/outputs/apk/release/app-release.apk "dist/inkfollowpoint-companion-$version.apk"
+          apksigner=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -n 1)
+          "$apksigner" verify --verbose --print-certs "dist/inkfollowpoint-companion-$version.apk" | tee dist-cert.txt
+          grep -q "Verified using v2 scheme (APK Signature Scheme v2): true" dist-cert.txt
+          (cd dist && sha256sum -- *) | tee SHA256SUMS.txt
+          mv SHA256SUMS.txt dist/
+
+      - name: Open the draft release
+        if: env.IFP_DRY_RUN == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          notes=".github/release-notes/$GITHUB_REF_NAME.md"
+          test -f "$notes" || { echo "::error::$notes is missing"; exit 1; }
+          gh release create "$GITHUB_REF_NAME" --draft --verify-tag \
+            --title "InkFollowPoint ${GITHUB_REF_NAME#v}" --notes-file "$notes" dist/*
+
+      - name: Remove the key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.p12"

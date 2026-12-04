@@ -44,10 +44,10 @@ gradle -p companion testDebugUnitTest lintDebug assembleDebug
 
 - Version name and code are in `companion/app/build.gradle.kts`.
 - Lint errors fail the build.
-- **Signing.** There is no release key yet; every build is a debug build. Locally, Gradle signs with the
-  debug key of your machine. CI keeps one debug key in its cache and passes it through `IFP_DEBUG_KEYSTORE`,
-  so every CI build can be installed over the previous one. A build signed with another key cannot update an
-  installed app; Android wants it uninstalled first.
+- **Signing.** Test builds are debug builds. Locally, Gradle signs them with the debug key of your machine.
+  CI keeps one debug key in its cache and passes it through `IFP_DEBUG_KEYSTORE`, so every CI build can be
+  installed over the previous one. Releases are signed with the release key (see [Releases](#releases)). A
+  build signed with another key cannot update an installed app; Android wants it uninstalled first.
 - **Source link.** The app shows "Source code on GitHub" only when `IFP_PROJECT_URL` is set at build time.
   CI sets it to the repository it runs in. That keeps the address of any particular copy of the repository
   out of the source.
@@ -66,6 +66,40 @@ repository has its own CI that runs the host tests and builds the X4 Pro firmwar
 | --- | --- | --- |
 | `CI` (`.github/workflows/ci.yml`) | every push and pull request | Privacy check with self-test over the whole history; converter tests on Python 3.10, 3.12 and 3.13; Docker image build and a start of the image without network. |
 | `Companion app` (`.github/workflows/companion.yml`) | pushes and pull requests that touch `companion/`, or by hand | Unit tests, lint, debug build; uploads the APK as the artifact `inkfollowpoint-companion-debug`. |
+| `Release` (`.github/workflows/release.yml`) | a tag `v*`; and, as a test with a throwaway key and no release, a push to `main` that changes the workflow | Unit tests, the app signed with the release key, a check of the signature, checksums, and a draft release with notes from `.github/release-notes/<tag>.md`. |
+
+## Releases
+
+A release holds the app, the firmware and the source. Its files are named as the setup guide expects:
+`inkfollowpoint-companion-<app version>.apk`, `inkfollowpoint-<release version>-x4pro.bin` and
+`SHA256SUMS.txt`.
+
+**The release key, once.** The app is signed with one key for its whole life: Android installs an update only
+over an app with the same key. Make it on a computer with OpenSSL (Git for Windows brings one):
+
+```sh
+openssl req -x509 -newkey rsa:4096 -sha256 -days 10950 -nodes -subj "/CN=InkFollowPoint" \
+  -keyout release-key.pem -out release-cert.pem
+openssl pkcs12 -export -name inkfollowpoint -inkey release-key.pem -in release-cert.pem \
+  -out inkfollowpoint-release.p12          # asks for the password
+rm release-key.pem release-cert.pem
+openssl base64 -A -in inkfollowpoint-release.p12 -out inkfollowpoint-release.p12.txt
+```
+
+Keep `inkfollowpoint-release.p12` and its password safe and outside the repository; losing them means users
+have to uninstall the app once to get the next version. In the repository's settings, under Secrets and
+variables, Actions, add two secrets: `IFP_RELEASE_KEYSTORE_BASE64` with the content of
+`inkfollowpoint-release.p12.txt`, and `IFP_RELEASE_PASSWORD`. Then delete the `.txt` file.
+
+**Each release.**
+
+1. Write the notes as `.github/release-notes/v<version>.md` and add an entry to the changelog.
+2. Tag the commit and push the tag: `git tag v<version>` and `git push origin v<version>`. The workflow
+   opens a draft release with the APK and `SHA256SUMS.txt`.
+3. Build the firmware from its repository (see [firmware.md](firmware.md#building)), name it
+   `inkfollowpoint-<version>-x4pro.bin`, add it to the draft, and add its line to `SHA256SUMS.txt`
+   (`sha256sum inkfollowpoint-<version>-x4pro.bin`).
+4. Check the draft: the files, the notes, one install of the APK. Then publish it.
 
 ## What must change together
 

@@ -29,11 +29,26 @@ android {
                 keyPassword = "android"
             }
         }
+        // The release key never enters the repository. The release workflow writes it from the repository's
+        // secrets to a temporary file and passes its path and password; see docs/development.md#releases.
+        create("release") {
+            System.getenv("IFP_RELEASE_KEYSTORE")?.let { path ->
+                storeFile = file(path)
+                storeType = "pkcs12"
+                storePassword = System.getenv("IFP_RELEASE_PASSWORD")
+                keyAlias = "inkfollowpoint"
+                keyPassword = System.getenv("IFP_RELEASE_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
+            // Without the key, a release build stays unsigned and cannot be installed.
+            if (System.getenv("IFP_RELEASE_KEYSTORE") != null) {
+                signingConfig = signingConfigs.getByName("release")
+            }
         }
     }
 
