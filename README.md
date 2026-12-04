@@ -374,9 +374,9 @@ book plays. [docs/bluetooth.md](docs/bluetooth.md#watching-it-yourself) says how
 For every sentence it holds the start and end time in its audio file, and where the sentence is in the text
 of its chapter. The records have a fixed size and are sorted by audio file and start time, so the reader
 finds "the sentence spoken at minute 12:34 of audio file 3" with a binary search. The firmware loads the
-table into memory when follow mode starts: 43 KB for a three-hour book, about 15 KB per hour of audio,
-which makes 0.9 MB for a book of 50 hours. The X4 Pro has 8 MB of extra memory for such things, so the
-length of a book is not a limit in practice; a table above 4 MB (some 200 hours) is refused. Format:
+table into memory when follow mode starts: 43 KB for a three-hour book, about 16 KB per hour of audio,
+which makes 0.8 MB for a book of 50 hours. The X4 Pro has 8 MB of extra memory for such things, so the
+length of a book is not a limit in practice; a table above 4 MB (some 250 hours) is refused. Format:
 [docs/timetable-format.md](docs/timetable-format.md).
 
 **Text offsets instead of pages.** An EPUB has no pages; they depend on the font and size you chose. So the
@@ -421,17 +421,17 @@ licenses.
 Compared with the CrossPoint commit it is based on, the fork
 
 - touches **26 of about 1,200 files**
-- adds **2,514 lines** and removes 25
-- of these, 1,885 lines are in 14 new files and 629 lines are additions to 12 existing files
-- about a third of the added lines, 810, are tests that run on a computer and never reach the reader
+- adds **2,612 lines** and removes 25
+- of these, 1,983 lines are in 14 new files and 629 lines are additions to 12 existing files
+- about a third of the added lines, 904, are tests that run on a computer and never reach the reader
 - CrossPoint's own code is about 247,000 lines of C and C++, so what the fork adds to the firmware itself
   is well under one percent of it
 
 | Part | Files | Lines added / removed | What |
 | --- | --- | --- | --- |
 | New library `lib/FollowAlong` | 7 new | 689 / 0 | The Bluetooth link to the phone; decoding its message; reading and searching the time table |
-| New `FollowMode` | 2 new | 388 / 0 | Follow mode for one open book: answers "where is the voice now" |
-| New host tests | 5 new | 808 / 0 | CrossPoint counts text exactly like the converter; time table and message are read correctly and broken ones are refused |
+| New `FollowMode` | 2 new | 392 / 0 | Follow mode for one open book: answers "where is the voice now" |
+| New host tests | 5 new | 902 / 0 | CrossPoint counts text exactly like the converter; time table and message are read correctly and broken ones are refused |
 | Reader screen and its menu | 4 changed | 529 / 23 | Asking follow mode, turning to the page, drawing the mark, laying out the next chapter ahead, the menu entry |
 | Settings screen | 1 changed | 4 / 0 | Leaves out "Check for Updates" |
 | Drawing (`GfxRenderer`) | 2 changed | 44 / 0 | One new function for the gray mark |

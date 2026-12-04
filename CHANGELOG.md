@@ -66,8 +66,11 @@ All notable changes to this project. Dates are in YYYY-MM-DD.
     have replaced InkFollowPoint. Updates come from the SD card.
   - A new host test feeds the time table reader and the message decoder damaged input (every truncation,
     fields out of range, random changes) under the address and undefined-behaviour sanitizers.
-  - Time tables above 4 MB are refused. Measured: a table needs about 15 KB per hour of audio, 0.9 MB for
-    50 hours, which the X4 Pro's 8 MB of extra memory holds easily; the table therefore stays in memory.
+  - Time tables above 4 MB are refused. Tables as large as those of books of 50 to 300 hours were built
+    with the converter's code and measured: about 16 KB per hour of audio, 0.8 MB for 50 hours and 3.1 MB
+    for 200 hours, which the X4 Pro's 8 MB of extra memory holds easily; the table therefore stays in
+    memory, and the limit is at some 250 hours. A host test reads and searches a table of that size. The
+    measurement file also says how long the reader took to load the table.
   - Figures for sizing are collected in every session and appended to `inkfollowpoint-log.txt` on the SD
     card, if the listener has put a file of that name there (readers with a locked USB port show no log);
     they also go to the serial log: the size of the table, free memory when follow mode

@@ -41,7 +41,7 @@ flowchart LR
 
 **Once per book: the time table.** Which sentence is spoken when does not change while you listen. It is
 computed once, by the converter, and travels with the book on the SD card. It is the large part of the data:
-about 36 bytes per sentence, 43 KB for a book of three hours.
+36 to 38 bytes per sentence, 43 KB for a book of three hours.
 
 **All the time: the playback state.** Where the audiobook is right now changes constantly, but it is tiny:
 which book, which audio file, which millisecond, how fast, playing or not. That is what goes over the air,
@@ -122,10 +122,10 @@ The reader is a microcontroller with little memory. The time table is built for 
 - strings (ids, file names) in a separate area that the lookup never touches
 
 The firmware keeps the whole table in memory while follow mode is on: 43 KB for the three-hour test book,
-about 15 KB per hour of audio. A book of 50 hours comes to 0.9 MB, one of 100 hours to 1.7 MB. The X4 Pro
+about 16 KB per hour of audio. A book of 50 hours comes to 0.8 MB, one of 100 hours to 1.6 MB. The X4 Pro
 has 8 MB of extra memory (PSRAM) that such a block goes into, so this was left as it is; the alternative,
 keeping only the header in memory and searching the file on the card, would matter on a device without
-that memory. A table above 4 MB is refused.
+that memory. A table above 4 MB, some 250 hours, is refused.
 
 It lives in `META-INF/`, where EPUB allows extra files, so the book stays a valid EPUB for every other
 reader. Format: [timetable-format.md](timetable-format.md).
@@ -191,7 +191,7 @@ was the simplest thing that could work, and on the X4 Pro it works well enough t
 | | |
 | --- | --- |
 | Book size | The audio is gone; the time table adds about 36 bytes per sentence. |
-| Reader memory | The Bluetooth stack (about 50 KB of heap) only while follow mode is on, plus the time table in RAM (43 KB for a three-hour book, about 15 KB per hour). |
+| Reader memory | The Bluetooth stack (about 50 KB of heap) only while follow mode is on, plus the time table in RAM (43 KB for a three-hour book, about 16 KB per hour). |
 | Radio | A slow connection (100 to 200 ms interval, the reader may skip events), a few messages a minute. |
 | Phone | One foreground service with a one-second timer, low-power advertising, no wake locks of its own. |
 

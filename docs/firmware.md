@@ -22,9 +22,9 @@ update, and nothing else.
 **The numbers.** Compared with the CrossPoint commit it is based on (`a2b0d48`), the fork
 
 - touches 26 of about 1,200 files
-- adds 2,514 lines and removes 25
-- of these, 1,885 lines are in 14 new files, and 629 lines are additions to 12 existing files
-- about a third of the added lines, 810, are tests that run on a computer and never reach the reader
+- adds 2,612 lines and removes 25
+- of these, 1,983 lines are in 14 new files, and 629 lines are additions to 12 existing files
+- about a third of the added lines, 904, are tests that run on a computer and never reach the reader
 - CrossPoint's own code in `src/` and `lib/` is about 247,000 lines of C and C++, so what the fork adds to
   the firmware itself is well under one percent of it
 
@@ -39,11 +39,11 @@ update, and nothing else.
 | `lib/FollowAlong/src/FollowTimeTable.cpp` | new | 128 / 0 | Reading and searching the time table |
 | `lib/FollowAlong/include/FollowTimeTable.h` | new | 72 / 0 | |
 | `lib/FollowAlong/library.json` | new | 11 / 0 | Declares the library to the build |
-| `src/activities/reader/FollowMode.cpp` | new | 286 / 0 | Follow mode for one open book, and its figures for the measurement file |
-| `src/activities/reader/FollowMode.h` | new | 102 / 0 | |
+| `src/activities/reader/FollowMode.cpp` | new | 289 / 0 | Follow mode for one open book, and its figures for the measurement file |
+| `src/activities/reader/FollowMode.h` | new | 103 / 0 | |
 | `test/follow_offsets/FollowOffsetsTest.cpp` | new | 165 / 0 | Host test against the converter |
 | `test/follow_offsets/CMakeLists.txt` | new | 51 / 0 | |
-| `test/follow_table/FollowTableTest.cpp` | new | 556 / 0 | Host test: time table and message, also with broken input |
+| `test/follow_table/FollowTableTest.cpp` | new | 650 / 0 | Host test: time table and message, also with broken input |
 | `test/follow_table/CMakeLists.txt` | new | 31 / 0 | |
 | `test/follow_table/stubs/Logging.h` | new | 5 / 0 | Empty log macros for the host test |
 | `src/activities/reader/EpubReaderActivity.cpp` | changed | 450 / 17 | The reader screen: asking follow mode, turning to the page, drawing the mark, laying out the next chapter ahead, stopping before sleep and Wi-Fi |
@@ -145,18 +145,28 @@ rejected as a whole.
 binary-search its run of sentences for the last one that starts at or before the position. Before the first
 sentence of a track the answer is "none".
 
-**How much memory.** The table is held in memory as a whole while follow mode is on. Counted on converted
-books, it needs about 36 bytes per sentence, or 15 KB per hour of audio:
+**How much memory.** The table is held in memory as a whole while follow mode is on. The test book of 2.8
+hours has 1,241 sentences in 10 audio files, and its table is 44,133 bytes. For longer books the table was
+not estimated but built: the converter's own code wrote tables with the test book's sentences repeated
+under further audio file names, every sentence with an id of its own, until the audio added up to 50, 100,
+200 and 300 hours.
 
-| Audiobook | Time table |
-| --- | --- |
-| 3 hours | about 43 KB |
-| 50 hours | about 0.9 MB |
-| 100 hours | about 1.7 MB |
-| 200 hours | about 3.5 MB |
+| Audiobook | Audio files | Sentences | Time table |
+| --- | --- | --- | --- |
+| 2.8 hours (the test book) | 10 | 1,241 | 44,133 bytes |
+| 50 hours | 179 | 22,112 | 816,565 bytes (0.78 MB) |
+| 100 hours | 355 | 43,947 | 1,636,368 bytes (1.56 MB) |
+| 200 hours | 709 | 87,885 | 3,286,100 bytes (3.13 MB) |
+| 300 hours | 1,060 | 131,546 | 4,932,885 bytes (4.70 MB), refused |
+
+That is 36 to 38 bytes per sentence, or about 16 KB per hour of audio. A book with shorter sentences or a
+faster narrator has more sentences per hour and a larger table.
 
 The X4 Pro has 8 MB of PSRAM, and the buffer is taken from there, so even very long books fit. The firmware
-refuses tables above 4 MB (`MAX_TABLE_BYTES`) before reading them and says "Following not possible". Reading
+refuses tables above 4 MB (`MAX_TABLE_BYTES`), some 250 hours, before reading them and says "Following not
+possible". Nothing in the format gives way earlier: sentences are counted in 32 bits, audio files and
+chapters in 16 bits. The host test reads a table of 88,200 sentences in 700 audio files and looks up three
+places in every file. How long the reader takes to load a table is in the measurement file below. Reading
 the table piece by piece from the card was considered and not built: with these numbers it would only help a
 device without PSRAM, and it would put a card access into every lookup.
 
@@ -366,7 +376,7 @@ top folder of the SD card. From then on every follow session appends a few lines
 
 ```
 InkFollowPoint 2.1.0-rc+ifp-a2b0d48: follow session of 62 min
-  time table: 43210 bytes, 1213 sentences
+  time table: 44133 bytes, 1241 sentences, ready in 180 ms
   free memory at start: 181234 bytes internal, 7012345 bytes PSRAM
   Bluetooth: took 51234 bytes of internal memory, largest free block then 65536 bytes
   link task stack: 5120 of 8192 bytes never used
@@ -379,7 +389,7 @@ the file to stop. This is the way for readers whose USB port is locked and shows
 
 | Line | Says |
 | --- | --- |
-| time table | The size of this book's table in memory. |
+| time table | The size of this book's table in memory, and how long it took to read it from the book, check it and find its chapters. |
 | free memory at start | The heap before Bluetooth starts. |
 | Bluetooth | What starting the Bluetooth stack took from the internal heap, and the largest block left for page layout. |
 | link task stack | The stack's reserve. A small number means the stack must grow, a large one that it can shrink. If follow mode ended while the reader went on (not before sleep), the task may still have been closing; the line says so. |
@@ -401,8 +411,9 @@ used`.
   with the address and undefined-behaviour sanitizers so a read past the end of a buffer stops the test.
   - The time table: a valid table is read and searched; then the same table is rejected when it is empty,
     cut off at every possible length, of another format version, or when its sections, strings, tracks or
-    sentences point outside the file. A last test flips random bytes 20,000 times and searches every table
-    that is still accepted.
+    sentences point outside the file. A table as large as a 200-hour audiobook's (88,200 sentences in 700
+    audio files, a little over 3 MB) is read and searched in every file. A last test flips random bytes
+    20,000 times and searches every table that is still accepted.
   - The message: the example from [protocol.md](protocol.md) decodes to the documented values; short
     messages and other versions are rejected and leave the last state alone; 200,000 random messages are
     decoded without a fault.
