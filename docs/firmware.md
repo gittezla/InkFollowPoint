@@ -1,8 +1,8 @@
 # The reader firmware
 
 The firmware is a fork of [CrossPoint](https://github.com/crosspoint-reader/crosspoint-reader) with one
-addition: **follow mode**. It lives in its own repository, because it carries CrossPoint's full history and
-licenses. This page describes what the fork adds and how it works, so the design can be understood, reviewed
+addition: **follow mode**. It lives in its own repository, [InkFollowPoint-Firmware](../../../../InkFollowPoint-Firmware),
+because it carries CrossPoint's full history and licenses. This page describes what the fork adds and how it works, so the design can be understood, reviewed
 and ported without reading the code first.
 
 What follow mode looks like from the outside is in [usage.md](usage.md). The data it works on is specified

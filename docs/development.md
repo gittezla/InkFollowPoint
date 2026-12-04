@@ -93,7 +93,8 @@ variables, Actions, add two secrets: `IFP_RELEASE_KEYSTORE_BASE64` with the cont
 
 **Each release.**
 
-1. Write the notes as `.github/release-notes/v<version>.md` and add an entry to the changelog.
+1. Write the notes as `.github/release-notes/v<version>.md` and add an entry to the changelog. In the
+   notes, `@FIRMWARE_REPO@` becomes the address of the firmware repository.
 2. Tag the commit and push the tag: `git tag v<version>` and `git push origin v<version>`. The workflow
    opens a draft release with the APK and `SHA256SUMS.txt`.
 3. Build the firmware from its repository (see [firmware.md](firmware.md#building)), name it

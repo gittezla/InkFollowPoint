@@ -2,7 +2,10 @@
 
 All notable changes to this project. Dates are in YYYY-MM-DD.
 
-## Unreleased
+## 0.1.0 (2026-12-04)
+
+The first release: companion app 0.5.1, the firmware for the Xteink X4 Pro (CrossPoint 2.1.0-rc with follow
+mode) and converter 0.2.1. The entries below are the work that led up to it.
 
 ### Added
 

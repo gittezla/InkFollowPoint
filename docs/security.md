@@ -126,7 +126,7 @@ and the commands are play, pause and seek.
 ## Installing
 
 Each release carries the app signed with a release key, the firmware file, and a file `SHA256SUMS.txt` with
-the checksums of both. The first release is being prepared.
+the checksums of both.
 
 - The release key of the app lives only with the maintainer and, encrypted, in the repository's secrets; the
   release workflow uses it and deletes its copy afterwards. Android installs an update only if it carries the

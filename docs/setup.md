@@ -40,8 +40,8 @@ of the main page). Each release has three things:
 | `inkfollowpoint-<version>-x4pro.bin` | the InkFollowPoint firmware | the reader's SD card |
 | Source code (zip) | this repository; you need its folder `convert` | your computer |
 
-There is no release yet. Until the first one, build the app as in
-[development.md](development.md#companion-app) and the firmware as in [firmware.md](firmware.md#building).
+Building the app and the firmware yourself instead is described in
+[development.md](development.md#companion-app) and [firmware.md](firmware.md#building).
 
 ## 2. Put the firmware on the reader
 

@@ -82,8 +82,11 @@ jobs:
         run: |
           notes=".github/release-notes/$GITHUB_REF_NAME.md"
           test -f "$notes" || { echo "::error::$notes is missing"; exit 1; }
+          # The notes name the firmware repository as @FIRMWARE_REPO@; it lives next to this one.
+          sed "s|@FIRMWARE_REPO@|$GITHUB_SERVER_URL/$GITHUB_REPOSITORY_OWNER/InkFollowPoint-Firmware|g" \
+            "$notes" > "$RUNNER_TEMP/notes.md"
           gh release create "$GITHUB_REF_NAME" --draft --verify-tag \
-            --title "InkFollowPoint ${GITHUB_REF_NAME#v}" --notes-file "$notes" dist/*
+            --title "InkFollowPoint ${GITHUB_REF_NAME#v}" --notes-file "$RUNNER_TEMP/notes.md" dist/*
 
       - name: Remove the key
         if: always()

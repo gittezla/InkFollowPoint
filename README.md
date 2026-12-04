@@ -14,7 +14,8 @@ turns two pages by itself. The book is *The Strange Case of Dr. Jekyll and Mr. H
 read by Kristin Hughes for LibriVox.
 
 > **Status: early work in progress.** Everything described here has run on one device, an Xteink X4 Pro, and
-> has had first successful tests there. There are no releases yet, and nothing is ready for everyday use.
+> has had first successful tests there. The first release, 0.1.0, is on the [Releases](../../releases) page;
+> expect rough edges, it is not polished for everyday use.
 > What exactly has been tested is listed under [State of the project](#state-of-the-project).
 
 This page explains the whole project: what it does, how to set it up and use it, and how it works inside.
@@ -111,9 +112,8 @@ steps with more explanation are in [docs/setup.md](docs/setup.md).
 | The converter | the folder `convert` in "Source code (zip)" | your computer | the same release |
 | Your way back | the official CrossPoint firmware for the X4 Pro | the reader's SD card | CrossPoint's [releases](https://github.com/crosspoint-reader/crosspoint-reader/releases) |
 
-There is no release yet. Until the first one, the app and the firmware have to be built from source: the
-app as in [docs/development.md](docs/development.md#companion-app), the firmware as in
-[docs/firmware.md](docs/firmware.md#building).
+Building the app and the firmware yourself instead is described in
+[docs/development.md](docs/development.md#companion-app) and [docs/firmware.md](docs/firmware.md#building).
 
 ### 1. Put the firmware on the reader
 
@@ -416,8 +416,8 @@ More about each step: [docs/architecture.md](docs/architecture.md) for the reaso
 ## How the firmware differs from CrossPoint
 
 In one sentence: the fork is CrossPoint 2.1.0-rc plus follow mode, without the menu entry for the online
-update, and nothing else. It lives in its own repository, because it carries CrossPoint's history and
-licenses.
+update, and nothing else. It lives in its own repository, [InkFollowPoint-Firmware](../../../InkFollowPoint-Firmware),
+because it carries CrossPoint's history and licenses.
 
 Compared with the CrossPoint commit it is based on, the fork
 
@@ -525,8 +525,8 @@ the details, the limits of a fake phone and what could be added (a shared key, p
 | Converter `inkfollowpoint-convert` | [convert/](convert/) | 0.2.1 | Works on readaloud EPUBs from Storyteller 2.14. |
 | Time table format | [docs/timetable-format.md](docs/timetable-format.md) | 2 | Stable for now; readers refuse other versions. |
 | Phone to reader protocol | [docs/protocol.md](docs/protocol.md) | 1 | Stable for now. |
-| Companion app for Android | [companion/](companion/) | 0.5.1 | 0.3.1 tested with a reader. Built and unit-tested, not yet tried on a phone: the buttons of 0.4.0 (15 seconds back and forward, Open Storyteller) and everything new in 0.5.0 and 0.5.1 (timing slider, notification buttons, Quick Settings tile, sleep timer, the note under the gray background). |
-| Reader firmware (CrossPoint fork) | separate repository | based on CrossPoint 2.1.0-rc | Page following and the mark styles tested on a device (X4 Pro). In the gray background, letters of the previous page show through, as a dot pattern and, in a first test, as the panel's own gray too. Built, with host tests where they apply, and not yet tested on a device: the next chapter laid out ahead, leaving a phone that plays another book, the settings without the online update. |
+| Companion app for Android | [companion/](companion/) | 0.5.1 | 0.3.1 tested with a reader. Built and unit-tested, without a systematic test on a phone: the buttons of 0.4.0 (15 seconds back and forward, Open Storyteller) and everything new in 0.5.0 and 0.5.1 (timing slider, notification buttons, Quick Settings tile, sleep timer, the note under the gray background). |
+| Reader firmware (CrossPoint fork) | [InkFollowPoint-Firmware](../../../InkFollowPoint-Firmware), a separate repository | based on CrossPoint 2.1.0-rc | Page following and the mark styles tested on a device (X4 Pro). In the gray background, letters of the previous page show through, as a dot pattern and, in a first test, as the panel's own gray too. Built, with host tests where they apply, and without a systematic test on a device: the next chapter laid out ahead, leaving a phone that plays another book, the settings without the online update. |
 
 Known limits:
 
@@ -536,7 +536,7 @@ Known limits:
 - Pages with pictures are turned but get no mark.
 - Follow mode and CrossPoint's Bluetooth page turner cannot run at the same time.
 - Android only, Storyteller only.
-- No releases yet: until the first one, the app and the firmware have to be built from source.
+- No update channel: a new version of the app or the firmware is downloaded and installed by hand.
 
 ## More detail
 
