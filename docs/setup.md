@@ -32,6 +32,18 @@ The whole first start in one take, as described in step 6. The book is *The Stra
 A good first book is one in the public domain, for example a LibriVox recording with its Project Gutenberg
 text: you can share pictures and videos of it without thinking about rights.
 
+The files you need come from the Releases page of this repository on GitHub (the link "Releases" on the right
+of the main page). Each release has three things:
+
+| File | What it is | Goes onto |
+| --- | --- | --- |
+| `inkfollowpoint-companion-<version>.apk` | the companion app | the phone |
+| `inkfollowpoint-<version>-x4pro.bin` | the InkFollowPoint firmware | the reader's SD card |
+| Source code (zip) | this repository; you need its folder `convert` | your computer |
+
+There is no release yet. Until the first one, build the app as in
+[development.md](development.md#companion-app) and the firmware as in [firmware.md](firmware.md#building).
+
 ## 2. Put the firmware on the reader
 
 The InkFollowPoint firmware is CrossPoint with one addition, follow mode. Installing it is an ordinary
@@ -39,10 +51,9 @@ CrossPoint update from the SD card. Your books, settings and reading positions s
 
 You need two files:
 
-- the **InkFollowPoint firmware** for the X4 Pro (a `.bin` file). Until there are releases, it is a build of
-  the firmware repository; see [firmware.md](firmware.md#building).
-- the **official CrossPoint firmware** for the X4 Pro, from the
-  [CrossPoint project](https://github.com/crosspoint-reader/crosspoint-reader). This is your way back. The
+- the **InkFollowPoint firmware** for the X4 Pro, `inkfollowpoint-<version>-x4pro.bin`, from the release.
+- the **official CrossPoint firmware** for the X4 Pro, from CrossPoint's
+  [releases](https://github.com/crosspoint-reader/crosspoint-reader/releases). This is your way back. The
   version you ran until now is a good choice.
 
 Then:
@@ -56,9 +67,6 @@ Then:
 A newer InkFollowPoint build is installed the same way. The settings of InkFollowPoint have no "Check for
 Updates": CrossPoint's online update would fetch CrossPoint's own release and replace InkFollowPoint with
 it, so the fork leaves that entry out.
-
-> **Media to add [P1], photo `media/reader-sd-update.jpg`:** the reader showing "SD Card Firmware Update"
-> with the two firmware files in the list.
 
 ### Coming from the original firmware
 
@@ -98,10 +106,13 @@ Storyteller keeps each aligned book as one file whose name ends in `(readaloud).
 the audio and the timing, and is far too large for the reader. The converter makes a small edition for the
 reader from it: without audio, with a time table.
 
-Get this repository onto the computer, then:
+The converter runs on your computer and needs [Python](https://www.python.org/downloads/) 3.10 or newer (on
+Windows, tick "Add python.exe to PATH" when installing it), or Docker. Storyteller keeps the
+`(readaloud).epub` files in its library folder on the server.
+
+Unpack "Source code (zip)" from the release, open a terminal in its folder `convert`, then:
 
 ```sh
-cd convert
 
 # one book; the result is written next to it as "<name> (follow).epub"
 python -m inkfollowpoint_convert "/path/to/My Book (readaloud).epub"
@@ -155,10 +166,10 @@ time table.
 
 The companion app is the small app that tells the reader where the audiobook is.
 
-1. Get the APK. Until there are releases, CI builds one for every change: workflow "Companion app", artifact
-   `inkfollowpoint-companion-debug`. Or build it yourself, see [development.md](development.md#companion-app).
+1. Download `inkfollowpoint-companion-<version>.apk` from the release on the phone, or copy it there.
 2. Open the APK on the phone and allow the installation. Android asks once whether your browser or file
-   manager may install apps.
+   manager may install apps. A warning that the app comes from an unknown developer is normal for apps from
+   outside the Play Store. A newer version installs over the old one; your settings stay.
 3. Open **InkFollowPoint** and tap **Start following**.
 4. Allow **Nearby devices** (this is Android's name for the Bluetooth permission; the app needs it to be
    found by the reader). Allow notifications if you want to see the note that the app is running.
@@ -167,8 +178,6 @@ The companion app is the small app that tells the reader where the audiobook is.
 
 The app right after the first start, before **Start following**: the chip says "Off", the Audiobook card
 "Following is off", the Reader card "Not searching".
-
-> **Media to add [S1], screenshot `media/app-permission.png`:** Android's question about "Nearby devices".
 
 While following is on, a permanent notification says "Sending the audiobook position to the reader". It is
 there because Android only lets an app keep a Bluetooth service open in the background while it shows one.
@@ -188,9 +197,6 @@ drag the tile up). It switches following on and off without opening the app; see
    the voice is on and marks the sentence.
 
 <img src="media/reader-menu.jpg" width="300" alt="The reader menu of a book with the entry Follow Audiobook set to On">
-
-> **Media to add [S4], screenshot `media/app-following.png`:** the app with everything green: "Active",
-> "Playing", "1 reader connected", three ticked steps.
 
 If the entry "Follow Audiobook" is missing, or the reader keeps waiting, see
 [troubleshooting.md](troubleshooting.md). How to use it from here on is in [usage.md](usage.md).

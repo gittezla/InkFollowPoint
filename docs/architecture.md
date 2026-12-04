@@ -33,10 +33,6 @@ flowchart LR
 | Companion app | phone (Android) | Reads Storyteller's playback state, offers it over Bluetooth LE. | Kotlin |
 | Follow mode | e-reader | Finds the sentence for a playback position, shows its page, marks it. | C++ (ESP32-S3, CrossPoint fork) |
 
-> **Media to add [P11], photo `media/setup-overview.jpg`:** phone, reader and, if you like, the computer with
-> the converter's output on the screen, arranged in the order of the diagram. Optional, for people who skip
-> diagrams.
-
 ## Two kinds of data, two paths
 
 **Once per book: the time table.** Which sentence is spoken when does not change while you listen. It is

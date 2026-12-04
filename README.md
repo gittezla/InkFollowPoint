@@ -10,8 +10,8 @@ the right page by itself and marks the sentence that is being spoken. The reader
 28 seconds of a normal session, here without sound; [the same clip with sound](docs/media/demo-follow.mp4)
 lets you hear the sentence that is marked. On the right the phone plays the audiobook in Storyteller, which
 highlights the sentence in yellow. On the left the reader marks the words being spoken with a frame and
-turns two pages by itself. The book is *The Strange Case of Dr. Jekyll and Mr. Hyde* (Project Gutenberg), read by Kristin Hughes
-for LibriVox.
+turns two pages by itself. The book is *The Strange Case of Dr. Jekyll and Mr. Hyde* (Project Gutenberg),
+read by Kristin Hughes for LibriVox.
 
 > **Status: early work in progress.** Everything described here has run on one device, an Xteink X4 Pro, and
 > has had first successful tests there. There are no releases yet, and nothing is ready for everyday use.
@@ -99,56 +99,63 @@ sent by radio.
 
 ## Setting it up
 
-About half an hour for the first book; every further book is one command and one copy. The same steps with
-more explanation are in [docs/setup.md](docs/setup.md).
+About half an hour for the first book; after that, every new book is one command and one copy. The same
+steps with more explanation are in [docs/setup.md](docs/setup.md).
+
+### What you download
+
+| What | File | Goes onto | Where from |
+| --- | --- | --- | --- |
+| The companion app | `inkfollowpoint-companion-<version>.apk` | the phone | the [Releases](../../releases) page of this repository |
+| The InkFollowPoint firmware | `inkfollowpoint-<version>-x4pro.bin` | the reader's SD card | the same release |
+| The converter | the folder `convert` in "Source code (zip)" | your computer | the same release |
+| Your way back | the official CrossPoint firmware for the X4 Pro | the reader's SD card | CrossPoint's [releases](https://github.com/crosspoint-reader/crosspoint-reader/releases) |
+
+There is no release yet. Until the first one, the app and the firmware have to be built from source: the
+app as in [docs/development.md](docs/development.md#companion-app), the firmware as in
+[docs/firmware.md](docs/firmware.md#building).
 
 ### 1. Put the firmware on the reader
 
 The InkFollowPoint firmware is CrossPoint with one addition. Installing it is an ordinary CrossPoint update
-from the SD card; books, settings and reading positions stay where they are.
+from the SD card; books, settings and reading positions stay where they are. Your reader must already run
+CrossPoint; if it still runs the firmware it came with, install CrossPoint first as the
+[CrossPoint project](https://github.com/crosspoint-reader/crosspoint-reader) describes, then continue here.
 
-1. Copy two files to the SD card: the InkFollowPoint firmware for the X4 Pro (a `.bin` file; until there
-   are releases, a build of the firmware repository) and the official CrossPoint firmware for the X4 Pro.
-   The second one is your way back.
+1. Copy both `.bin` files, InkFollowPoint and CrossPoint, to the reader's SD card.
 2. On the reader open Settings, General, "SD Card Firmware Update", choose the InkFollowPoint file and
-   confirm. The reader checks the file, writes it and restarts.
+   confirm. The reader checks the file, writes it and restarts. Do not switch it off meanwhile.
 3. Leave the CrossPoint file on the card. To go back, install it the same way.
-
-If your reader still runs the firmware it came with: install the official CrossPoint first, as the
-CrossPoint project describes for your device, then continue here. InkFollowPoint is the same kind of file as
-CrossPoint, but this two-step way is the only one that has been tested.
 
 ### 2. Convert a book
 
-Storyteller keeps each aligned book as one file whose name ends in `(readaloud).epub`. The converter makes
-the edition for the reader from it:
+The reader cannot use the book Storyteller makes: that file carries the whole audiobook and is far too large.
+The converter makes a small edition of it for the reader. It runs on your computer and needs
+[Python](https://www.python.org/downloads/) 3.10 or newer (on Windows, tick "Add python.exe to PATH" when
+installing it), or Docker.
 
-```sh
-cd convert
+1. Find the book Storyteller made: the file whose name ends in `(readaloud).epub`, for example
+   `My Book (readaloud).epub`. Storyteller keeps it in its library folder on the server.
+2. Unpack "Source code (zip)" from the release and open a terminal in its folder `convert`.
+3. Run the converter on the book:
 
-# one book; the result is written next to it as "<name> (follow).epub"
-python -m inkfollowpoint_convert "/path/to/My Book (readaloud).epub"
+   ```sh
+   python -m inkfollowpoint_convert "/path/to/My Book (readaloud).epub"
+   ```
 
-# or a whole library, results into another folder, books that are up to date are skipped
-python -m inkfollowpoint_convert /path/to/library -d /path/to/reader-books --skip-existing
-```
+   The result lies next to the book: `My Book (follow).epub`. A whole folder of books works too:
+   `python -m inkfollowpoint_convert /path/to/library -d /path/to/reader-books --skip-existing`.
+4. Copy `My Book (follow).epub` to the reader's SD card like any other book.
 
-With Docker instead of Python:
-
-```sh
-docker build -t inkfollowpoint-convert convert/
-docker run --rm --network none --user "$(id -u):$(id -g)" \
-  -v /path/to/library:/books:ro -v /path/to/reader-books:/out \
-  inkfollowpoint-convert /books -d /out --skip-existing
-```
-
-Copy `My Book (follow).epub` to the reader's SD card like any other EPUB. Two rules: convert the file your
-phone plays, and convert again whenever Storyteller has aligned the book again, because the times change.
+Two rules: convert the same file your phone plays, and convert again whenever Storyteller has aligned the
+book again, because the times change. Running the converter with Docker instead of Python is described in
+[docs/setup.md](docs/setup.md#3-convert-a-book).
 
 ### 3. Install the companion app
 
-1. Install the APK on the phone. Until there are releases, CI builds one for every change (workflow
-   "Companion app", artifact `inkfollowpoint-companion-debug`).
+1. Open the APK on the phone. Android asks once whether your browser or file manager may install apps;
+   allow it. A warning that the app comes from an unknown developer is normal for apps from outside the Play
+   Store.
 2. Open **InkFollowPoint** and tap **Start following**.
 3. Allow **Nearby devices**. That is Android's name for the Bluetooth permission; the app needs it to be
    found by the reader. Notifications are optional.
@@ -168,9 +175,13 @@ the voice is on and marks the sentence.
 
 ![The first start: following on in the app, the book playing in Storyteller, "Follow Audiobook" on the reader, and the reader marks the sentence](docs/media/demo-start.gif)
 
-These steps in one take: following on in the app, the book playing in Storyteller, "Follow Audiobook" on the reader, and the reader marks the sentence that Storyteller highlights. Two short pieces where the phone switches apps are cut out.
+These steps in one take: following on in the app, the book playing in Storyteller, "Follow Audiobook" on the
+reader, and the reader marks the sentence that Storyteller highlights. Two short pieces where the phone
+switches apps are cut out.
 
 <img src="docs/media/reader-menu.jpg" width="300" alt="The reader menu of a book with the entry Follow Audiobook set to On">
+
+The reader menu with **Follow Audiobook** switched on.
 
 ## Using it
 
@@ -180,12 +191,6 @@ More about everyday use is in [docs/usage.md](docs/usage.md).
 
 The app has one screen: the main switch, a card for the audiobook, a card for the reader, the choice of
 mark, and the three steps of a session, ticked as they are fulfilled.
-
-> **Media to add [S4], screenshot `docs/media/app-following.png`:** the upper half of the screen while it
-> follows: status "Active", an audiobook playing, "1 reader connected".
-
-> **Media to add [S5], screenshot `docs/media/app-mark.png`:** the lower half: the card "Mark on the reader"
-> with the five styles, the two lengths and the timing slider, and the three ticked steps.
 
 - **Audiobook** shows what Storyteller is doing: book, audio file, position, speed. The buttons **−15 s**,
   **Play / Pause** and **+15 s** steer Storyteller's player, like the buttons of a headset. **Open
@@ -199,9 +204,6 @@ mark, and the three steps of a session, ticked as they are fulfilled.
 **Without opening the app.** While following is on, the app's notification has three buttons: **−15 s**,
 **Play / Pause** and **Stop following**. A tile for the Quick Settings, "Follow audiobook", switches
 following on and off; add it once through the pencil in the Quick Settings.
-
-> **Media to add [S6], screenshot `docs/media/app-notification.png`:** the notification with its three
-> buttons.
 
 ### The mark
 
@@ -224,8 +226,6 @@ are turned but get no mark, because repainting them takes too long.
 to two seconds earlier or later, in steps of a tenth of a second. Page turns move with it.
 
 ![Tapping through the mark styles in the app while the reader changes the mark each time](docs/media/demo-mark-styles.gif)
-
-> **Media to add [P8], photo `docs/media/mark-short.jpg`:** a long sentence with the short mark in its middle.
 
 ### While you listen
 
@@ -255,9 +255,6 @@ to two seconds earlier or later, in steps of a tenth of a second. Page turns mov
 | Turn off the page turner first | CrossPoint's Bluetooth page turner is on. Both use the same radio, so only one can run. |
 | Following not possible | Bluetooth could not be started, or the book's time table could not be read. |
 | Follow audiobook off | Follow mode has ended, by your choice or after ten minutes of silence. |
-
-> **Media to add [P3], photo `docs/media/reader-notes.jpg`:** the reader with the note "Phone connected" on a
-> page.
 
 ## How the Bluetooth link works
 
@@ -535,7 +532,7 @@ Known limits:
 - Pages with pictures are turned but get no mark.
 - Follow mode and CrossPoint's Bluetooth page turner cannot run at the same time.
 - Android only, Storyteller only.
-- No releases yet: the app comes out of CI as a debug build, the firmware as a build of the fork.
+- No releases yet: until the first one, the app and the firmware have to be built from source.
 
 ## More detail
 
@@ -555,7 +552,7 @@ Everything above is complete in itself. These documents go deeper:
 | [docs/companion-app.md](docs/companion-app.md) | How the Android app reads Storyteller and talks Bluetooth LE. |
 | [docs/firmware.md](docs/firmware.md) | Every file the fork touches, and follow mode inside: radio, timing, page finding, drawing the mark. |
 | [docs/development.md](docs/development.md) | Building and testing every part, CI, the privacy check. |
-| [docs/media/README.md](docs/media/README.md) | The numbered list of pictures and videos this documentation still needs. |
+| [docs/media/README.md](docs/media/README.md) | The pictures and videos, and the rules for new ones. |
 | [CHANGELOG.md](CHANGELOG.md) | What changed. |
 
 Repository layout:

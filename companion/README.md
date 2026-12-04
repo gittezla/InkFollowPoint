@@ -8,6 +8,8 @@ gradle -p companion testDebugUnitTest lintDebug assembleDebug      # from the re
 # APK: companion/app/build/outputs/apk/debug/app-debug.apk
 ```
 
+- A ready-made APK: on the Releases page of this repository. There is no release yet; until then, build it
+  as above.
 - Installing and the first start: [docs/setup.md](../docs/setup.md#5-install-the-companion-app)
 - The screen, explained: [docs/usage.md](../docs/usage.md#the-app-screen)
 - How it works inside: [docs/companion-app.md](../docs/companion-app.md)

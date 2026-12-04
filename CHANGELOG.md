@@ -29,6 +29,12 @@ All notable changes to this project. Dates are in YYYY-MM-DD.
   in the setup guide. Screenshots go into the repository without the phone's Exif block.
 - Recordings V3 (first start), V4 (mark styles) and V5 (a jump) as GIFs, and the photos P2 (reader menu) and
   P4 to P7 (the four mark styles, also put together as `docs/media/mark-styles.jpg` in the README).
+- The setup guides say plainly which three files you need and where they come from: the app and the firmware
+  from the Releases page, the converter from the source code of the release. The converter steps start from
+  where the readaloud EPUB lies and what Python needs on Windows.
+- The remaining places that waited for pictures (P1, P3, P8 to P11, S1, S3 to S8) were dropped; the
+  documentation is complete without them. `docs/media/README.md` now lists what is there and the rules for
+  new pictures, among them: no metadata, no notifications, no wallpaper.
 - The video of the firmware update (V2) was dropped: its marked places in the README and the setup guide are
   gone. The photo of the update screen (P1) stays; the other numbers are unchanged.
 - `docs/bluetooth.md`: how the Bluetooth link works, explained without assuming knowledge of Bluetooth.

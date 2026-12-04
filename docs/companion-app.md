@@ -8,12 +8,6 @@ of Kotlin, no libraries apart from AndroidX (core and Media3).
 What the screen shows and how to use it is in [usage.md](usage.md#the-app-screen). This page explains how it
 works inside.
 
-> **Media to add [S4] and [S5], screenshots `media/app-following.png` and `media/app-mark.png`:** the two
-> halves of the screen, the same pictures as in usage.md.
-
-> **Media to add [S6], screenshot `media/app-notification.png`:** the pulled-down notification shade with
-> the app's permanent notification "Sending the audiobook position to the reader" and its three buttons.
-
 ## Requirements and permissions
 
 | | |

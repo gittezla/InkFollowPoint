@@ -127,7 +127,6 @@ in [media/README.md](media/README.md) says what to watch for.
 - Say what was tested and what was not. "Built, untested" is a fine thing to write; "works" without a test
   is not.
 - Numbers come from the code. When a constant changes, its documents change in the same commit.
-- A place that still needs a picture or a video is marked with a block that starts with
-  `> **Media to add [ID], ...`. The ids are listed in [media/README.md](media/README.md). To find all open
-  places: `git grep -n "Media to add"`.
+- Pictures and videos live in `docs/media`. What is there, and the rules for new ones (public-domain book,
+  nothing private, no metadata), are in [media/README.md](media/README.md).
 - Examples use made-up paths (`/path/to/...`) and public-domain books.

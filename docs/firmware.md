@@ -322,9 +322,6 @@ previous page had letters, the old letters can show through the pattern as white
 derived from the display driver and not measured: there the white pixels of the pattern are driven harder
 than elsewhere, which washes out the single black pixels between them.
 
-> **Media to add [P10], photo `media/gray-ghosting.jpg`:** close-up of that effect. The same picture as in
-> troubleshooting.md.
-
 **The panel's own gray.** On the X4 Pro, with text anti-aliasing on, CrossPoint renders a text page with a
 waveform that can drive each pixel to black, white or gray in one go; it uses the grays for the smoothed
 edges of letters. The page reaches the panel as a black-and-white image plus two *gray planes* that say
@@ -337,9 +334,6 @@ The panel gray is used when all of these hold: the device is an X4 Pro, the page
 combined gray waveform (text anti-aliasing on), light mode, no images on the page. In every other case the
 dot pattern is used. A first test on a device was not convincing: letters of the previous page
 show through the panel gray as well. Why, and whether they can be driven away, is not examined yet.
-
-> **Media to add [P9], photo `media/mark-gray-closeup.jpg`:** a macro shot of the gray mark, close enough
-> to tell dots from real gray. Once the new build is tested: one picture of each, side by side.
 
 ## Timing constants
 

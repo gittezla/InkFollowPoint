@@ -27,12 +27,6 @@ for LibriVox.
 
 The app has one screen. From top to bottom:
 
-> **Media to add [S4], screenshot `media/app-following.png`:** the upper half of the screen while following:
-> chip "Active", the Audiobook card with a book playing, the Reader card with "1 reader connected".
-
-> **Media to add [S5], screenshot `media/app-mark.png`:** the lower half: the card "Mark on the reader" with
-> the five styles, the two lengths and the timing slider, and the card "How it works" with its three ticks.
-
 **Start following / Stop following.** The main switch. The chip next to the app name says "Active" or "Off".
 Off means: no Bluetooth, no watching of Storyteller, no notification.
 
@@ -97,17 +91,11 @@ The first two appear only while a book is loaded in Storyteller. Android shows a
 notification; the jump forward is in the app and in Storyteller's own notification. With a sleep timer
 running, the text of the notification says when the audiobook will pause.
 
-> **Media to add [S6], screenshot `media/app-notification.png`:** the notification shade pulled down with
-> the app's notification and its three buttons.
-
 **The Quick Settings tile.** The tile "Follow audiobook" switches following on and off from the Quick
 Settings, the buttons you get by pulling down from the top of the screen. To add it once: pull the Quick
 Settings fully down, tap the pencil, and drag "Follow audiobook" into the active tiles. Under its name the
 tile says "Off", "On" or "Reader connected". If the app has not been given the permission "Nearby devices"
 yet, or Android does not let the tile start the service, the tile opens the app instead.
-
-> **Media to add [S8], screenshot `media/app-tile.png`:** the Quick Settings with the tile "Follow
-> audiobook" switched on.
 
 ## Mark styles
 
@@ -131,8 +119,6 @@ The styles tapped one after the other while the book plays; the reader changes t
 of the sentence the voice is in, and moves through the sentence. That place is an estimate: the book has
 times for sentences, not for words, so the reader assumes the sentence is spoken evenly. Inside a long
 sentence the short mark can be a few words early or late. Short sentences are always marked whole.
-
-> **Media to add [P8], photo `media/mark-short.jpg`:** a long sentence with the short mark in its middle.
 
 **Timing.** The slider moves the mark up to two seconds earlier or later, in steps of a tenth of a second.
 In the middle it changes nothing. If the mark reaches a sentence after the voice does, move it towards
@@ -207,9 +193,6 @@ Follow mode tells you what it does with short notes on the screen.
 | Turn off the page turner first | CrossPoint's Bluetooth page turner is on. Both use the same radio, so only one can run. Switch the page turner off, then choose "Follow Audiobook" again. |
 | Following not possible | Bluetooth could not be started, or the book's time table could not be read. See [troubleshooting.md](troubleshooting.md#following-not-possible). |
 | Follow audiobook off | Follow mode has ended, by your choice or after ten minutes of silence. |
-
-> **Media to add [P3], photo `media/reader-notes.jpg`:** the reader with the note "Phone connected" (or
-> "Waiting for the phone") on a page.
 
 ## Things it does not do
 

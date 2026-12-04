@@ -227,10 +227,6 @@ advertising devices and let you connect and look at their services.
 The companion app counts the scanner as a reader ("1 reader connected") as soon as it has switched
 notifications on. For the app, a reader is whoever subscribes.
 
-> **Media to add [S7], screenshot `media/ble-scanner.png`:** optional. A BLE scanner app showing the
-> InkFollowPoint service with its characteristic and a 16-byte value. Take it with the public-domain test
-> book playing.
-
 ## The numbers in one place
 
 | | Value |
