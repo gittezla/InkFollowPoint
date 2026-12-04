@@ -155,8 +155,9 @@ phone plays, and convert again whenever Storyteller has aligned the book again, 
 3. Allow **Nearby devices**. That is Android's name for the Bluetooth permission; the app needs it to be
    found by the reader. Notifications are optional.
 
-> **Media to add [S2], screenshot `docs/media/app-off.png`:** the app right after the first start, following
-> off.
+<img src="docs/media/app-off.png" width="300" alt="The companion app right after the first start: following is off, the reader is not searched for, the mark style is Frame">
+
+The app right after the first start, before **Start following**.
 
 ### 4. Follow for the first time
 

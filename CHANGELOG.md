@@ -25,6 +25,8 @@ All notable changes to this project. Dates are in YYYY-MM-DD.
 - The first recording, V1: the reader next to the phone, following an audiobook over two page turns
   (`docs/media/demo-follow.gif`, and `demo-follow.mp4` with sound). It stands at the top of the README and
   in the usage and firmware documents.
+- Screenshot S2, the companion app right after the first start (`docs/media/app-off.png`), in the README and
+  in the setup guide. Screenshots go into the repository without the phone's Exif block.
 - `docs/bluetooth.md`: how the Bluetooth link works, explained without assuming knowledge of Bluetooth.
   `docs/firmware.md` now lists how the fork differs from CrossPoint, file by file with line counts. The
   pictures and videos the documentation waits for are numbered (V1 to V5, P1 to P11, S1 to S8). V1

@@ -62,7 +62,7 @@ The privacy check of this repository reads text, not pictures. Nobody checks a p
 | --- | --- | --- |
 | Videos | MP4, 1080p, with sound | GIF, 800 px wide, 10 to 15 frames a second, under 10 MB each |
 | Photos of the reader | JPEG as the camera saves it | JPEG, long edge about 2000 px, under 500 KB |
-| Screenshots of the app | PNG as the phone saves it | the same PNG |
+| Screenshots of the app | PNG as the phone saves it | the same PNG without its Exif block (Android writes the time, the build number of the phone and an image id into it) |
 
 A GIF has no sound, but it plays by itself inside a document on GitHub, which a video file in the repository
 does not. For a project about listening, the version with sound matters too: keep the MP4 files. Where they
@@ -146,7 +146,7 @@ four; it is not a recording of its own.
 ## Screenshots of the companion app
 
 Take them on the phone (power and volume down together). The app follows the light or dark mode of the
-phone; take all screenshots in the same mode, light mode prints better.
+phone; take all screenshots in the same mode. S2 is in dark mode, so the others should be too.
 
 | No. | Raw file | File in this folder | Used in | State of the app |
 | --- | --- | --- | --- | --- |
@@ -195,7 +195,7 @@ page. All of it fits into one sitting of about an hour:
 - [ ] P10 `gray-ghosting.jpg` (optional)
 - [ ] P11 `setup-overview.jpg` (optional)
 - [ ] S1 `app-permission.png`
-- [ ] S2 `app-off.png`
+- [x] S2 `app-off.png` (dark mode, 1080 x 2410, the phone's Exif block removed)
 - [ ] S3 `app-waiting.png`
 - [ ] S4 `app-following.png`
 - [ ] S5 `app-mark.png`

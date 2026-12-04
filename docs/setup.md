@@ -165,7 +165,10 @@ The companion app is the small app that tells the reader where the audiobook is.
 4. Allow **Nearby devices** (this is Android's name for the Bluetooth permission; the app needs it to be
    found by the reader). Allow notifications if you want to see the note that the app is running.
 
-> **Media to add [S2], screenshot `media/app-off.png`:** the app right after the first start, following off.
+<img src="media/app-off.png" width="300" alt="The companion app right after the first start: following is off, the reader is not searched for, the mark style is Frame">
+
+The app right after the first start, before **Start following**: the chip says "Off", the Audiobook card
+"Following is off", the Reader card "Not searching".
 
 > **Media to add [S1], screenshot `media/app-permission.png`:** Android's question about "Nearby devices".
 
