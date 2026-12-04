@@ -59,9 +59,6 @@ it, so the fork leaves that entry out.
 > **Media to add [P1], photo `media/reader-sd-update.jpg`:** the reader showing "SD Card Firmware Update"
 > with the two firmware files in the list.
 
-> **Media to add [V2], video `media/demo-firmware-update.gif`:** choosing the file, the confirmation, the
-> progress and the restart. About 30 seconds, cut where it only waits.
-
 ### Coming from the original firmware
 
 InkFollowPoint is a CrossPoint build: the same kind of file, installed the same way. In principle, every way

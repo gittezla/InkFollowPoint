@@ -3,7 +3,8 @@
 The documentation has marked places that still need a picture or a video. This page is the numbered shot
 list: what to record, how, and where each file goes.
 
-Every recording has a number: **V1 to V5** are videos, **P1 to P11** are photos of the reader, **S1 to S8**
+Every recording has a number: **V1 and V3 to V5** are videos (V2, a video of the firmware update, was
+dropped; the numbers stay as they are), **P1 to P11** are photos of the reader, **S1 to S8**
 are screenshots from the phone. V1 is the presentation video at the top of the main page; the other videos
 follow in the order in which they appear there. Photos and screenshots are numbered in the order in which
 they are easiest to make.
@@ -16,7 +17,7 @@ To find all open places: `git grep -n "Media to add"`.
 ## From a recording to the documentation
 
 1. Record in the order of [a recording session](#the-order-of-a-recording-session) below.
-2. Name each raw file by its number and nothing else: `V1.mp4`, `V2.mp4`, `P1.jpg`, `P4.jpg`, `S1.png`. A
+2. Name each raw file by its number and nothing else: `V1.mp4`, `V3.mp4`, `P1.jpg`, `P4.jpg`, `S1.png`. A
    second attempt replaces the first; a recording that is left out simply leaves its number empty.
 3. Keep the raw files **outside** this repository until they have been looked at (see the rules below).
 4. Each checked file is converted if needed (videos to GIF), saved in this folder under the file name from
@@ -73,7 +74,6 @@ are published is decided when the repository becomes public.
 | No. | Raw file | File in this folder | Used in | Length |
 | --- | --- | --- | --- | --- |
 | V1 | `V1.mp4` | `demo-follow.gif`, and `demo-follow.mp4` with sound | README (top), usage, firmware | 20 to 30 s |
-| V2 | `V2.mp4` | `demo-firmware-update.gif` | README, setup | about 30 s |
 | V3 | `V3.mp4` | `demo-start.gif` | README, setup, bluetooth | about 40 s |
 | V4 | `V4.mp4` | `demo-mark-styles.gif` | README, usage | about 30 s |
 | V5 | `V5.mp4` | `demo-jump.gif` | README, firmware | 15 to 20 s |
@@ -88,14 +88,6 @@ project page and introduces the project.
 - Record: the mark moves through the last sentences of the page, the page turns by itself, the mark appears
   on the first sentence of the new page and moves on twice.
 - With sound, so that one hears the sentence that is marked.
-
-**V2, installing the firmware.**
-
-- Picture: the reader alone, filling the frame.
-- Record: Settings, General, "SD Card Firmware Update"; the list with the two firmware files; choosing the
-  InkFollowPoint file; the question; the progress; the restart; at the end the reader menu of a book with
-  the entry "Follow Audiobook".
-- Only possible at the moment of a firmware update. Cut the writing phase down to a few seconds.
 
 **V3, the first start.** Shows that it takes three taps.
 
@@ -126,7 +118,7 @@ project page and introduces the project.
 
 | No. | Raw file | File in this folder | Used in | What it shows |
 | --- | --- | --- | --- | --- |
-| P1 | `P1.jpg` | `reader-sd-update.jpg` | setup | The screen "SD Card Firmware Update" with both firmware files in the list: the InkFollowPoint file and the official CrossPoint file. Taken together with V2. |
+| P1 | `P1.jpg` | `reader-sd-update.jpg` | setup | The screen "SD Card Firmware Update" with both firmware files in the list: the InkFollowPoint file and the official CrossPoint file. Only possible at a firmware update. |
 | P2 | `P2.jpg` | `reader-menu.jpg` | README, setup | The reader menu of a converted book with the entry "Follow Audiobook" visible, if possible selected. |
 | P3 | `P3.jpg` | `reader-notes.jpg` | README, usage | A page with the note "Phone connected" or "Waiting for the phone" on it. The notes disappear after a few seconds; filming and taking a frame from the video is easier than a photo. |
 | P4 | `P4.jpg` | `mark-underline.jpg` | usage, README | Mark style "Line under the text", close-up. |
@@ -164,7 +156,7 @@ phone; take all screenshots in the same mode. S2 is in dark mode, so the others 
 Photos and screenshots already follow this order; the videos are numbered as they appear on the main
 page. All of it fits into one sitting of about an hour:
 
-1. **At a firmware update:** V2 and P1.
+1. **At a firmware update:** P1.
 2. **App freshly installed:** S1, then S2.
 3. **Following on, book playing, reader not yet following:** S3.
 4. **First start:** V3. Afterwards everything is connected.
@@ -178,7 +170,6 @@ page. All of it fits into one sitting of about an hour:
 - [x] V1 `demo-follow.gif` and `demo-follow.mp4` (28 s, portrait, cropped to the two devices; mark style "Frame",
   about six words; two page turns; the GIF is 600 pixels wide at 6 frames a second, the MP4 carries the sound
   and no metadata of the phone)
-- [ ] V2 `demo-firmware-update.gif`
 - [ ] V3 `demo-start.gif`
 - [ ] V4 `demo-mark-styles.gif`
 - [ ] V5 `demo-jump.gif`

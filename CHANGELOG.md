@@ -27,6 +27,8 @@ All notable changes to this project. Dates are in YYYY-MM-DD.
   in the usage and firmware documents.
 - Screenshot S2, the companion app right after the first start (`docs/media/app-off.png`), in the README and
   in the setup guide. Screenshots go into the repository without the phone's Exif block.
+- The video of the firmware update (V2) was dropped: its marked places in the README and the setup guide are
+  gone. The photo of the update screen (P1) stays; the other numbers are unchanged.
 - `docs/bluetooth.md`: how the Bluetooth link works, explained without assuming knowledge of Bluetooth.
   `docs/firmware.md` now lists how the fork differs from CrossPoint, file by file with line counts. The
   pictures and videos the documentation waits for are numbered (V1 to V5, P1 to P11, S1 to S8). V1

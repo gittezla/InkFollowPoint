@@ -117,9 +117,6 @@ If your reader still runs the firmware it came with: install the official CrossP
 CrossPoint project describes for your device, then continue here. InkFollowPoint is the same kind of file as
 CrossPoint, but this two-step way is the only one that has been tested.
 
-> **Media to add [V2], video `docs/media/demo-firmware-update.gif`:** choosing the file, the confirmation, the
-> progress and the restart. About 30 seconds, cut where it only waits.
-
 ### 2. Convert a book
 
 Storyteller keeps each aligned book as one file whose name ends in `(readaloud).epub`. The converter makes
