@@ -31,6 +31,8 @@ update, and nothing else.
 - about a third of the added lines, 904, are tests that run on a computer and never reach the reader
 - CrossPoint's own code in `src/` and `lib/` is about 247,000 lines of C and C++, so what the fork adds to
   the firmware itself is well under one percent of it
+- not counted: the README of the fork, which lists these changes on its front page, and CrossPoint's own
+  README, which the fork keeps unchanged beside it as `README-CROSSPOINT.md`
 
 **Line by line.** Every file the fork touches:
 
