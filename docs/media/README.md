@@ -10,11 +10,11 @@ Gutenberg, read by Kristin Hughes for LibriVox), on an Xteink X4 Pro next to an 
 | File | What it shows | Used in |
 | --- | --- | --- |
 | `inkfollowpoint.gif` | A tour of the project in 29 seconds, cut from the pictures and videos below, no sound | README (top) |
-| `demo-follow.gif` | The reader follows the audiobook over two page turns, mark style "Frame", about six words (28 s, no sound) | README, usage, firmware |
+| `demo-follow.gif` | The reader follows the audiobook over two page turns, mark style "Frame", about six words (28 s, no sound) | README (clip with sound), usage, firmware |
 | `demo-follow.mp4` | The same clip with sound | linked under the GIF |
 | `demo-start.gif` | The first start: following on in the app, the book playing in Storyteller, "Follow Audiobook" on the reader (41 s; two app switches cut out) | README, setup, bluetooth |
-| `demo-mark-styles.gif` | The mark styles tapped one after the other while the book plays (39 s; a notification of another app is covered for five seconds) | README, usage |
-| `demo-jump.gif` | "+15 s" tapped in the app, the reader turns to the new page (21 s) | README, firmware |
+| `demo-mark-styles.gif` | The mark styles tapped one after the other while the book plays (39 s; a notification of another app is covered for five seconds) | usage |
+| `demo-jump.gif` | "+15 s" tapped in the app, the reader turns to the new page (21 s) | firmware |
 | `mark-underline.jpg`, `mark-frame.jpg`, `mark-gray.jpg`, `mark-bar.jpg` | The four mark styles on the same sentence | usage |
 | `mark-styles.jpg` | The upper part of those four, side by side | README |
 | `reader-menu.jpg` | The reader menu with "Follow Audiobook" on | README, setup |
