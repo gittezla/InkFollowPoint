@@ -9,7 +9,8 @@ Gutenberg, read by Kristin Hughes for LibriVox), on an Xteink X4 Pro next to an 
 
 | File | What it shows | Used in |
 | --- | --- | --- |
-| `demo-follow.gif` | The reader follows the audiobook over two page turns, mark style "Frame", about six words (28 s, no sound) | README (top), usage, firmware |
+| `inkfollowpoint.gif` | A tour of the project in 29 seconds, cut from the pictures and videos below, no sound | README (top) |
+| `demo-follow.gif` | The reader follows the audiobook over two page turns, mark style "Frame", about six words (28 s, no sound) | README, usage, firmware |
 | `demo-follow.mp4` | The same clip with sound | linked under the GIF |
 | `demo-start.gif` | The first start: following on in the app, the book playing in Storyteller, "Follow Audiobook" on the reader (41 s; two app switches cut out) | README, setup, bluetooth |
 | `demo-mark-styles.gif` | The mark styles tapped one after the other while the book plays (39 s; a notification of another app is covered for five seconds) | README, usage |
@@ -19,8 +20,8 @@ Gutenberg, read by Kristin Hughes for LibriVox), on an Xteink X4 Pro next to an 
 | `reader-menu.jpg` | The reader menu with "Follow Audiobook" on | README, setup |
 | `app-off.png` | The companion app right after the first start, dark mode | README, setup |
 
-The videos are GIFs because a GIF plays by itself inside a document on GitHub; they are 600 pixels wide at
-six frames a second, which keeps each under 10 MB.
+The videos are GIFs because a GIF plays by itself inside a document on GitHub; the demos are 600 pixels
+wide at six frames a second, the tour is 960 pixels wide at ten, which keeps each under 10 MB.
 
 ## Rules for new pictures
 

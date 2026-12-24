@@ -1,5 +1,7 @@
 # InkFollowPoint
 
+<img src="docs/media/inkfollowpoint.gif" width="100%" alt="A tour in 29 seconds. The reader follows the audiobook, marks the spoken words, turns the page, and what is sent over Bluetooth">
+
 Listen to an audiobook and read along on an e-ink reader. Your phone plays the audiobook in the
 [Storyteller](https://storyteller-platform.gitlab.io/storyteller/) app. The e-reader, running a firmware
 based on [CrossPoint](https://github.com/crosspoint-reader/crosspoint-reader), follows the voice: it turns to
